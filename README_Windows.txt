@@ -150,3 +150,10 @@ rogueclone2.exe、README_ja.txt、README_en.txt、LICENSE.txt が入る。
 -----------
 ConsoleHost専用の処理は追加していない。実行時の主要対象はWindows Terminal。
 端末の設定・フォントによって表示が異なる場合がある。
+
+8. 【運命の洞窟】への案内書
+------------------------------
+ゲームの遊び方、画面の見方、コマンド、戦闘、アイテム、オプションなどは、
+公開サイトのRogue Clone II用「【運命の洞窟】への案内書」をご覧ください。
+
+https://leopard-gecko.github.io/jrogue/guide.html?version=clone2

@@ -94,5 +94,12 @@ The same score file can be displayed in Japanese or English.
 Japanese text and single emoji are supported; flags and compound emoji
 are outside the supported scope.
 
+6. A Guide to the Dungeons of Doom
+----------------------------------
+For gameplay, screen layout, commands, combat, items and options,
+see the online guide for Rogue Clone II (Japanese):
+
+https://leopard-gecko.github.io/jrogue/guide.html?version=clone2
+
 Original: Tim Stoehr / Rogue Clone II
 See LICENSE.txt for distribution terms.

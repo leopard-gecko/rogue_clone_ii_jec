@@ -56,7 +56,13 @@ Use a terminal at least 80 columns by 24 rows. With the default executable name:
 | `./rogue rogue.save` | Resume a saved game |
 | `./rogue -s` | Display scores |
 
-Use `h j k l y u b n` to move; uppercase movement keys run and Ctrl-direction keys run until adjacent to something. `f` fights until near death, `F` until one combatant dies, `i` shows inventory, `S` saves, `Q` quits, `X` dumps the screen and `v` shows the version. See `man rogue` after installation or the included `rogue.6` for more details. The historical `rogue_bsd.doc` guide also describes features of other Rogue versions that may differ here.
+Use `h j k l y u b n` to move; uppercase movement keys run and Ctrl-direction keys run until adjacent to something. `f` fights until near death, `F` until one combatant dies, `i` shows inventory, `S` saves, `Q` quits, `X` dumps the screen and `v` shows the version. See also `man rogue` after installation or the included `rogue.6`.
+
+## A Guide to the Dungeons of Doom
+
+For gameplay, screen layout, commands, combat, items and options, see the [online guide for Rogue Clone II (Japanese)](https://leopard-gecko.github.io/jrogue/guide.html?version=clone2). The guide adapted for Clone II is provided on the project website.
+
+The included historical `rogue_bsd.doc` is a reference document and describes some controls and features that differ from Clone II.
 
 ## Language and ROGUEOPTS
 

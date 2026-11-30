@@ -100,3 +100,10 @@ rogue_clone-ii.jec.001_win.zip with a single top-level Rogue Clone II
 folder containing rogueclone2.exe, README_ja.txt, README_en.txt and
 LICENSE.txt. No game files, personal paths or source files are included.
 Windows Terminal is the target; no separate ConsoleHost backend is provided.
+
+6. A Guide to the Dungeons of Doom
+----------------------------------
+For gameplay, screen layout, commands, combat, items and options,
+see the online guide for Rogue Clone II (Japanese):
+
+https://leopard-gecko.github.io/jrogue/guide.html?version=clone2
