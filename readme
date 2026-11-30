@@ -1,0 +1,480 @@
+Historical README and port development notes.
+For current build and usage instructions, see README.md / README_en.md.
+
+
+Yes, folks, this is the same old rogue 5.3-clone source that I've posted
+here before.  So why do it again?  Well, I got many complaints/inquisitions
+about whether this code was ported to a number of different UNIX/ULTRIX/VMS
+systems.  The answer is still "no."  BUTTTT..., I would like to first port
+it to as may of the different UNIX systems as I can, and go from there.
+
+My problem is that I'm not particularly familiar with the ins and outs of
+other UNIX systems besides the one I work on. (BSD 4.[23])  So what I've
+done is set up the rogue source code so that all of the machine dependent
+stuff is localized in one source file, machdep.c.  Enclosed in machdep.c
+are all of the routines that I thought were even slightly machine-dependent.
+Also enclosed in machdep.c is a copious set of comments describing what's
+going on in there.  Now, most of these routines I believe will run most
+UNIX systems without modification, but then again, some won't.
+That's where I need some help.  I need folks who have access to other
+UNIX systems to make modifications to machdep.c that will effectively
+port the entire rogue program to their particular UNIX system.  Enough
+instructions are included in machdep.c to do this.  The modified machdep.c
+can be e-mailed to me, whereby I can incorporate the changes, and post
+versions of machdep.c to comp.sources.games as it becomes more complete.
+
+Does this sound remotely interesting to you?  Please give me a hand.
+
+If you can't do it yourself, maybe you know someone who can.  A little
+thumbing through your system documentation is all you probably need.
+
+I am hoping all the system-dependencies are in machdep.c, but I suspect
+there may be some 'C' constructs that various compilers out there don't
+support or treat differently.  I need to know about these too.  I'm not
+expecting much of this on UNIX systems, though.
+
+The code runs through 'lint' fine on my system.  All identifiers are unique
+within their first eight characters.  Function names are unique within
+their first seven characters.  All file names are under 14 characters.
+
+
+Prerequisites of the operating system:
+
+	32-bit long integer. (at least)
+	16-bit short integer. (at least)
+
+	Standard I/O library providing the following:
+		stdio.h (include file),
+		getchar(),
+		fopen(),
+		fclose(),
+		fread(),
+		fwrite(),
+		fgets(),
+		printf(),
+		sprintf(),
+		fflush(),
+		rewind().
+
+	String library providing the following:
+		strcpy(),
+		strncpy(),
+		strcmp(),
+		strncmp().
+
+	The curses/termlib libraries are desireable, but not strictly necessary.
+	The rogue source can be compiled with -DCURSES.  This will enable a
+	self-contained curses/termlib emulation package.  This package has some
+	restrictions which are outined in the comments near the top of the
+	enclosed source file curses.c.  This curses emulation package was put
+	into the source for systems that may not have curses available, or have
+	very buggy versions.  If your system has usable working curses/termlib
+	libraries, it is suggested that you use them instead of the enclosed
+	curses library.
+
+
+Tim Stoehr
+tims@zeus.TEK.COM
+
+macOS port note: build-time executable and file names
+-------------------------------------------------------
+This macOS-oriented source tree lets the executable name and the names of
+files created at run time be selected at build time.
+
+By default:
+
+	make
+
+builds an executable named rogue.  The generated-file defaults follow the
+executable name:
+
+	rogue.save	default normal save-file name shown at the save prompt
+	rogue.scores	score file
+	rogue.esave	emergency save file
+	rogue.screen	screen dump file written by the X command
+
+Changing PROGRAM changes the executable and, unless overridden, all of those
+file names.  PROG is accepted as a shorter alias for PROGRAM:
+
+	make PROGRAM=rogueclone2
+	make PROG=rogueclone2
+
+Either command builds rogueclone2 and uses:
+
+	rogueclone2.save
+	rogueclone2.scores
+	rogueclone2.esave
+	rogueclone2.screen
+
+FILEDIR is a common directory for all generated files:
+
+	make PROGRAM=rogueclone2 FILEDIR=.
+	make PROG=rogueclone2 FILEDIR=.
+	make PROGRAM=rogueclone2 FILEDIR='~/Documents'
+	make PROG=rogueclone2 FILEDIR='~/Documents'
+
+Per-file names and directories can also be overridden:
+
+	make PROGRAM=rogueclone2 SAVEFILE=save.dat SAVEDIR=.
+	make PROG=rogueclone2 SAVEFILE=save.dat SAVEDIR=.
+	make PROGRAM=rogueclone2 SCOREFILE=scores.dat SCOREDIR='~/Documents'
+	make PROG=rogueclone2 SCOREFILE=scores.dat SCOREDIR='~/Documents'
+	make PROGRAM=rogueclone2 ERRORFILE=emergency.save
+	make PROG=rogueclone2 ERRORFILE=emergency.save
+	make PROGRAM=rogueclone2 SCREENFILE=screen.txt
+	make PROG=rogueclone2 SCREENFILE=screen.txt
+
+SAVEFILE, SCOREFILE, ERRORFILE, and SCREENFILE are treated as complete paths
+when they begin with / or ~; otherwise the corresponding directory variable is
+prepended.  SAVEDIR, SCOREDIR, ERRORDIR, and SCREENDIR override FILEDIR for
+their respective files.  The older variable names SAVE_FILE and SAVE_DIR are
+still accepted as aliases, and SCORE_FILE/SCORE_DIR, ERROR_FILE/ERROR_DIR,
+and SCREEN_FILE/SCREEN_DIR are also accepted.
+
+The old Rogue Clone II behavior of having no default normal save-file name can
+be restored with an explicitly empty SAVEFILE:
+
+	make SAVEFILE=
+
+ROGUEOPTS="file=..." still works at run time and overrides the build-time
+normal save-file default.
+
+Configuring (optional)
+----------------------
+
+As in Rogue 5.4.5 JEC, configure writes config.mk; it does not replace
+Makefile.  Running make directly is supported on macOS and Linux.
+
+    ./configure --program=rogueclone2
+    make
+    make install
+
+To select a common directory and an installation prefix:
+
+    ./configure --program=rogueclone2 --file-dir='~/Documents/Rogue II' \
+        --prefix=/usr/local
+    make
+    make install
+
+The default names remain PROGRAM.save, PROGRAM.scores, PROGRAM.esave,
+and PROGRAM.screen.  With no --file-dir, relative paths are interpreted
+from the working directory when the game is run.  A leading ~ or ~/ is
+expanded using HOME at configuration time (and for direct make options,
+at build time).  No game-file directory is created by configure or make.
+Only make install creates explicitly selected common or per-file directories.
+DESTDIR stages installations without changing the paths built into the game.
+
+Use --save-file, --score-file, --error-file and --screen-file to override
+individual names; --save-dir, --score-dir, --error-dir and --screen-dir
+override the common directory.  --save-file= restores the original empty
+save prompt.  Absolute file names bypass the directory options.  ROGUEOPTS
+file= can still override the default normal save name at run time.
+
+Installation options include --prefix, --exec-prefix, --bindir,
+--datarootdir, --datadir, --mandir (manual root), --man6dir and --docdir.
+--datadir is retained for compatibility; this port installs its readme
+under docdir and has no separate shared data files.  The existing make
+variables PREFIX, BINDIR, MANDIR (section directory) and DOCDIR remain
+available.  make PROGRAM=name or make PROG=name overrides the configured
+program name; PROGRAM takes precedence if both are supplied.
+
+configure detects curses by compiling and linking a small test program.
+CC, CFLAGS, CPPFLAGS, LDFLAGS, CURSES_CFLAGS and CURSES_LIBS are honored.
+Use --with-curses-cflags and --with-curses-libs to specify the library
+manually, or --disable-curses-test to skip the probe.  The latter does not
+make an unsupported platform work.  See config.log if detection fails.
+The modern build uses POSIX termios on macOS and Linux.
+
+    ./configure --help
+    make clean      # keep config.mk and game data
+    make distclean  # also remove config.mk and config.log
+    make uninstall  # remove installed program/manual/readme, not game data
+
+Installing
+----------
+
+The executable, manual page, and readme can be installed with:
+
+	make install
+
+By default this installs under /usr/local.  The usual install locations can be
+overridden, for example:
+
+	make install PREFIX=/opt/rogueclone2
+	make install DESTDIR=/tmp/package-root
+
+When FILEDIR or one of the per-file directory variables is specified, make
+install also creates the corresponding run-time file directory.  A plain build
+with make does not create those directories.
+
+For example:
+
+	make PROG=rogueclone2 FILEDIR=/var/games/rogueclone2
+	make install PROG=rogueclone2 FILEDIR=/var/games/rogueclone2
+
+creates /var/games/rogueclone2 during make install, so the score file,
+emergency save file, screen dump file, and default save-file path can be used
+there.  If FILEDIR is not specified, make install does not create a game-file
+directory; the generated files remain relative to the directory from which the
+game is run, unless their individual paths were overridden.
+
+macOS port note: monster movement bounds fix
+
+This port also checks monster movement candidates before reading the
+corresponding dungeon cells.  The original code could test off-map
+cross-corner cells while monsters wandered or attacked near the edge of the
+screen, which may cause a bus error on modern systems.
+
+Note for rebuilding with different PROGRAM or file-name options:
+If you rebuild in an existing source directory, the Makefile now regenerates
+filedefs.h and recompiles the object files when PROGRAM, FILEDIR, SAVEFILE,
+SCOREFILE, ERRORFILE, or SCREENFILE changes.  If you have object files from
+an older patched copy, run `make clean` once before rebuilding.
+
+macOS port note: monster movement bounds fix
+
+This macOS port also checks monster-movement candidate coordinates before
+accessing dungeon[][].  Rogue Clone II sometimes tries nearby candidate
+squares while moving monsters; on modern 64-bit macOS, an off-map candidate
+can produce a bus error instead of being harmless.  The check keeps those
+candidate moves from touching memory outside the dungeon map.
+
+macOS port note: startup and animation delays
+---------------------------------------------
+This macOS port pauses for 1 second after the startup message:
+
+        Hello <name>, just a moment while I dig the dungeon...
+
+It also adds a small 30 millisecond animation delay to visible thrown-object
+movement and dragon-flame animation.  Running movement uses the same delay
+when the jump option is disabled with ROGUEOPTS=nojump; with the default jump
+option enabled, running remains fast and is not redrawn step by step.
+
+
+macOS port note: UTF-8 player names in the score list
+------------------------------------------------------
+This macOS port keeps the original fixed-size score-file layout, but the
+nickname stored from ROGUEOPTS name= is now copied with UTF-8 character
+boundaries preserved.  This prevents Japanese player names from being cut in
+the middle of a multibyte character when they are written to or read from the
+score file.
+
+The score-file nickname field is still 30 bytes in the original format, so a
+long UTF-8 name may be shortened.  When shortening is necessary, the port cuts
+at a complete UTF-8 character boundary instead of leaving broken bytes.
+
+macOS port note: UTF-8 fruit names
+
+The fruit name specified with ROGUEOPTS="fruit=..." may contain UTF-8
+characters, such as Japanese text.  The original Rogue Clone II option parser
+keeps option values within a 30-byte field; this port trims such values only at
+valid UTF-8 character boundaries, so a Japanese fruit name may be shortened but
+should not be split in the middle of a multibyte character.
+
+Example:
+
+    ROGUEOPTS="fruit=りんご" ./rogue
+
+
+UTF-8 display note:
+
+This macOS port initializes the current locale before starting curses so that
+UTF-8 names, such as Japanese player names supplied with ROGUEOPTS="name=...",
+can be displayed correctly on the score screen.  Use a UTF-8 terminal locale.
+
+macOS port note: UTF-8 score display
+------------------------------------
+The score display avoids padding UTF-8 player names by byte count.
+When a score line is highlighted, trailing spaces are trimmed and the
+line is padded by display width so that reverse video does not wrap onto
+the next terminal line when Japanese or other UTF-8 names are used.
+
+macOS port note: ring hunger rate
+
+This macOS port fixes the hunger-rate handling for rings.  A single slow
+ digestion ring now uses food at half the normal rate instead of almost never
+using food.  Two slow digestion rings stop normal food use.  One ordinary ring
+uses food at about one and a half times the normal rate, and two ordinary rings
+use food at twice the normal rate.  A slow digestion ring and an ordinary ring
+cancel to the normal rate.
+
+JEC development stage 1: C source modernization
+------------------------------------------------
+The normal system-curses build now uses GNU C11 with typed function
+prototypes, explicit return types, and warnings for implicit declarations.
+The original game commands and game rules remain the basis of this port.
+The historical internal curses implementation is retained as reference;
+it is not part of the supported modern build.
+
+Save records retain their existing native structure sizes and field order.
+Damage strings and equipment references are reconstructed on restore,
+rather than using stale process addresses. Newly saved weapon damage
+strings use stable codes in the original damage-pointer field. Use the
+same or a newer build when restoring new saves. Older saves are recovered
+on a best-effort basis; in particular an old bow's original damage string
+cannot always be determined. Back up old saves before testing. Native save
+records are not intended for interchange between different ABIs.
+
+Language switching (planned command E) and Windows support are reserved
+for later development stages.
+
+JEC development stage 2: macOS and Linux
+-----------------------------------------
+The modern system-curses build uses the same POSIX termios routines on
+macOS and Linux. The old BSD sgtty and System V termio branches are no
+longer used. The original internal curses.c remains a historical reference.
+
+macOS: install the Xcode Command Line Tools if necessary (xcode-select
+--install). The default make uses the system ncurses library.
+Linux: install a C compiler, make and the ncurses development headers.
+For example, on Debian/Ubuntu:
+
+    sudo apt install build-essential libncurses-dev pkg-config
+
+On Fedora:
+
+    sudo dnf install gcc make ncurses-devel pkgconf-pkg-config
+
+Then on either system:
+
+    make
+    ./rogue
+
+Or configure the build before make:
+
+    ./configure --program=rogueclone2
+    make
+    ./rogueclone2
+
+On Linux, make selects ncursesw (using pkg-config if available).
+configure tests the selected curses and POSIX termios interfaces. The
+existing CURSES_CFLAGS/CURSES_LIBS overrides remain available.
+Use a UTF-8 locale and a terminal at least 80 columns by 24 rows.
+
+Ctrl-C retains its interrupt behavior; Ctrl-backslash retains its quit
+prompt. Ctrl-Z suspends the game and restores the shell terminal modes;
+use fg in the shell to resume. Software flow control is disabled while
+playing so Ctrl-S and Ctrl-Q reach the game instead of stopping terminal
+output. The system curses library restores shell modes at normal exit.
+Keyboard input uses POSIX read without a stdio buffer, type-ahead flushing
+uses tcflush, and short delays use nanosleep.
+If getlogin fails (e.g. in some Linux containers), the current user's
+password-database name is used instead. Native save-record layout and
+game rules are unchanged. Cross-platform save interchange is not supported.
+
+JEC stage 3: UTF-8 text input and display (macOS/Linux)
+-----------------------------------------------------
+Use a UTF-8 locale and a UTF-8 terminal. Game commands and dungeon symbols
+are unchanged. Japanese text can be used in ROGUEOPTS name= and fruit=,
+item names (c), and save file names (S). Both BS and DEL erase a complete
+UTF-8 code point; X is a literal character while editing a text field.
+Long save-file input scrolls horizontally without changing the file name.
+ROGUEOPTS file= supports up to 253 bytes; the interactive file name buffer
+supports up to 255 bytes, including any directory components, excluding
+its terminating NUL. An overlong or invalid UTF-8 file= value is rejected.
+If a leading ~ expands beyond the path buffer, the operation fails instead
+of opening a truncated path. The comma remains an option separator.
+The original score name record is still 30 bytes (29 bytes plus NUL);
+fruit= accepts up to 30 bytes before its trailing space. Item calling accepts
+up to 28 bytes plus the original trailing space. Truncation never splits a
+UTF-8 code point. Single Unicode characters, including single emoji supported
+by the terminal and locale, can be entered; combined emoji, flags, and
+full grapheme-cluster editing are not supported.
+Message lines and right-aligned inventory overlays use display-cell widths.
+Long messages use the original -more- acknowledgement; large inventories
+are paged. Score highlighting does not wrap to the following line.
+With wide ncurses, X writes UTF-8 text to the screen dump; a narrow curses
+implementation retains ASCII-only dumps. The dungeon save-record layout
+is unchanged. Its transient top message row is blanked, rather than storing
+multibyte text as single-byte dungeon cells. Item names are still saved.
+
+JEC stage 4: runtime language selection (macOS/Linux)
+---------------------------------------------------
+Choose the initial language with ROGUEOPTS (comma-separated options):
+
+    ROGUEOPTS="language=ja" ./rogue
+    ROGUEOPTS="language=en" ./rogue
+    ROGUEOPTS="language=auto,name=Rogue" ./rogue
+
+If language= is not specified, DEFAULT_LANGUAGE controls the startup
+language (0=auto, 1=Japanese, 2=English). Auto uses the locale environment
+(LC_ALL, LC_MESSAGES, LANG, or LC_CTYPE when the others are absent).
+ROGUEOPTS language=auto explicitly requests automatic detection even in a
+fixed-default build. Unknown language values are ignored. For readable
+UTF-8 text, use a UTF-8 terminal and locale; if necessary the program
+attempts to select a UTF-8 LC_CTYPE independently of the game language.
+
+    ./configure --default-language=ja
+    make
+    make japanese       # Japanese default
+    make english        # English default
+    make original       # English default; same Clone II rules
+
+make DEFAULT_LANGUAGE=0/1/2 also works (choose one numeric value).
+The language targets build the same executable name; they do not change
+config.mk. For a persistent build/install default, use configure or pass
+DEFAULT_LANGUAGE to make install as well.
+
+In the main game, uppercase E (Shift-E) opens the one-line language prompt:
+    Language [j: 日本語 / e: English] (Esc: Cancel)
+Press j for Japanese or e for English (uppercase J/E also accepted).
+Esc cancels; other keys are ignored. The selection consumes no game turn.
+There is no o command and no options screen. The current language applies
+immediately and is not written into ROGUEOPTS or the save record.
+The default fruit names slime-mold and ネバネバかび follow the language;
+custom fruit names remain unchanged. The original trailing space convention
+is retained internally. Stage 5 extends the bilingual interface to monster names, item descriptions,
+combat, traps, potion and scroll messages, and other gameplay prompts.
+The greeting, status labels and common terminology follow Rogue Clone III JEC.
+Score headings, immediate death messages and score-list reasons are localized.
+See the stage 6 section below for score compatibility.
+
+The native save-record layout is unchanged. Hunger state is stored in its
+original ASCII form, and the status row is redrawn in the startup language
+on restore. Japanese status cells are not serialized as single-byte text.
+Restoring a new save in an older executable is not recommended.
+
+
+JEC stage 5: gameplay translation
+--------------------------------
+Canonical generated item titles and identification states remain unchanged in
+save files. Japanese titles are rendered at display time from the original
+color, material, gem, or scroll syllables. User-assigned item names are kept
+verbatim. Switching languages does not regenerate objects or consume a turn.
+Clone II retains its existing command set, including the absence of an options
+screen. The original English gameplay strings and rules are retained.
+
+
+JEC stage 6: bilingual saves and scores
+---------------------------------------
+Use the existing score file in either language, for example:
+
+    ROGUEOPTS=language=ja ./rogueclone2 -s
+    ROGUEOPTS=language=en ./rogueclone2 -s
+
+The score file retains the original 80-byte record and 30-byte nickname
+record, with the same encoding, login identity, score and ranking rules.
+New scores store a compact language-neutral reason (@RC2) with the death
+cause, maximum level, monster letter and amulet flag. The score screen
+renders this as English or Japanese. Complete legacy English reasons are
+also recognized and translated for display; incomplete/unrecognized old
+text remains as stored. Score-only display does not rewrite existing scores.
+Keep a backup before upgrading: older executables will show the @RC2 code
+instead of a reason in newly recorded entries. No conversion of existing
+score files is required. Score lines are still limited to the screen width.
+
+The native save layout is unchanged from stage 5. The startup language
+continues to determine the restored display; hunger, generated item names,
+identification and user-assigned item names remain language-neutral or
+verbatim as before. Normal successful restore consumes the save, after
+closing the read stream; wizard-mode restore retains it. This also avoids
+trying to delete a still-open file when porting to Windows. The save layout
+contains native C structures and is not a portable cross-OS/ABI format.
+Use the same platform and compatible build when restoring. The nickname
+and fruit options continue to be read from ROGUEOPTS at startup.
+
+Windows basic port (JEC stage 7)
+--------------------------------
+See README_Windows.txt for the MSYS2 UCRT64 / PDCursesMod VT build.
+The Windows build is separate from configure and the Unix object files.
+Windows compilation and terminal behavior still require native testing.

@@ -1,0 +1,7 @@
+/configure text eol=lf
+/Makefile text eol=lf
+/Makefile.win text eol=lf
+/dist.mk text eol=lf
+/tools/*.sh text eol=lf
+/.github/workflows/*.yml text eol=lf
+*.ico binary

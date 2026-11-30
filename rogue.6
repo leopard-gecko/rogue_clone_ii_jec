@@ -1,0 +1,400 @@
+.TH ROGUE 6 "March 4, 1987"
+.UC 4
+.SH NAME
+rogue \- Exploring The Dungeons of Doom With a Rogue Clone
+.SH SYNOPSIS
+.B rogue
+[
+.I save_file
+]
+[
+.B \-s
+]
+.SH DESCRIPTION
+.PP
+This game is a clone of the rogue 5.3 game that is part of the Berkeley
+Software Distribution (BSD) Tape.
+.PP
+The command characters are precisely the same as in standard rogue 5.3.
+h,j,k,l,y,u,b,n move you one step.  Capitalize it, and you move until you
+run into something.  Use the control key instead, and you move until you
+are next to something.
+.PP
+Whenever the program asks you for an inventory letter, you can type '*' to
+get a list of the logical choices.  Sometimes, however, you don't want to
+see that list, but instead you want to see the list of your scrolls, potions,
+weapons, or whatever.  In these cases you can type one of ?!=:/)] to see
+a menu of your scrolls, potions, rings, foods, wands, weapons or armor
+respectively.  This is especially usefull when you know you want to drop
+a particular item, a scroll for example, but you don't want to pick it
+from the entire list, just from your collection of scrolls.
+.PP
+When you type control-a, you are shown a line that looks like:
+.sp
+.in +1.0i
+R-Hp: 6.50, E-Hp: 7.00 (!: 2, V: 0)
+.in -1.0i
+.sp
+This line refers to Hp-raise averages.  Each time your experience level
+goes up, your Hp is increased by a random amount not to exceed 10.  If
+you are curious about your luck in these raises, you can use the ^A
+command.  In the example above R-Hp stands for "real Hp" which is
+exactly your average Hp raise during the game.  E-Hp stands for effective
+Hp, and is the same as R-Hp except Hp raises from potions, and Hp-subtractions
+from vampires are factored in.  In the above between the parentheses, it
+shows that 2 Hp points were given as a result of quaffing potions of
+healing, and that vampires have taken way none.  All of these Hp numbers
+refer to you max Hp number; the rightmost number in Hp: (15)22 in the
+status line at the bottom of your rogue screen.
+.PP
+The 'X' command silently creates a screen dump file.  In this macOS port
+the default name is based on the build-time program name; for the standard
+build it is called rogue.screen.  This file contains a copy of your screen
+at the time you typed typed the 'X'   This works at absolutely any point in
+the program.
+It is useful for showing other folks what kind of a mess you got into,
+or what a great game you were having.  This functionality means that
+you cannot use the letter 'X' when 'calling' an object something.
+.PP
+The
+.B
+-s
+.R
+option prints the score file and exits.
+.PP
+For more detailed directions, read the document
+.I "A Guide to the Dungeons of Doom."
+.SH MACOS PORT NOTES
+This macOS port allows the executable name and the names of files created
+by the program to be selected at build time.  The default build command
+creates the executable
+.B rogue
+and uses these file names:
+.sp
+.in +1.0i
+rogue.save
+.br
+rogue.scores
+.br
+rogue.esave
+.br
+rogue.screen
+.in -1.0i
+.sp
+For example,
+.sp
+.in +1.0i
+make PROGRAM=rogueclone2
+.br
+make PROG=rogueclone2
+.in -1.0i
+.sp
+Either command creates the executable
+.B rogueclone2
+and, unless the file names are overridden, uses:
+.sp
+.in +1.0i
+rogueclone2.save
+.br
+rogueclone2.scores
+.br
+rogueclone2.esave
+.br
+rogueclone2.screen
+.in -1.0i
+.sp
+A common directory for these files can be specified with
+.BR FILEDIR :
+.sp
+.in +1.0i
+make PROGRAM=rogueclone2 FILEDIR=.
+.br
+make PROG=rogueclone2 FILEDIR=.
+.br
+make PROGRAM=rogueclone2 FILEDIR='~/Documents'
+.br
+make PROG=rogueclone2 FILEDIR='~/Documents'
+.in -1.0i
+.sp
+The file names and directories can also be overridden separately with
+.BR SAVEFILE ,
+.BR SAVEDIR ,
+.BR SCOREFILE ,
+.BR SCOREDIR ,
+.BR ERRORFILE ,
+.BR ERRORDIR ,
+.BR SCREENFILE ,
+and
+.BR SCREENDIR .
+For example:
+.sp
+.in +1.0i
+make PROGRAM=rogueclone2 SAVEFILE=save.dat SAVEDIR=.
+.br
+make PROG=rogueclone2 SAVEFILE=save.dat SAVEDIR=.
+.br
+make PROGRAM=rogueclone2 SCOREFILE=scores.dat SCOREDIR='~/Documents'
+.br
+make PROG=rogueclone2 SCOREFILE=scores.dat SCOREDIR='~/Documents'
+.br
+make PROGRAM=rogueclone2 ERRORFILE=emergency.save
+.br
+make PROG=rogueclone2 ERRORFILE=emergency.save
+.br
+make PROGRAM=rogueclone2 SCREENFILE=screen.txt
+.br
+make PROG=rogueclone2 SCREENFILE=screen.txt
+.in -1.0i
+.sp
+If a file name is an absolute path or begins with
+.B ~,
+it is used as given and the corresponding directory option is not prepended.
+Leading ~ or ~/ in build-time options is expanded using HOME at configuration
+or build time.  A run-time save name may still use ~/ notation.
+.PP
+The traditional Clone II behavior of having no default save-file name can
+be restored by building with an explicitly empty
+.BR SAVEFILE :
+.sp
+.in +1.0i
+make SAVEFILE=
+.in -1.0i
+.sp
+The run-time option
+.B file=
+in the ROGUEOPTS environment variable can still be used and overrides the
+build-time default save-file name.
+.SH CONFIGURATION
+The optional
+.B ./configure
+script writes config.mk without replacing Makefile.
+For example:
+.PP
+.nf
+    ./configure \-\-program=rogueclone2 \-\-file-dir='~/Documents'
+    make
+    make install
+.fi
+.PP
+The program name determines the default save, score, emergency save and
+screen dump names.  Without a file directory, relative paths refer to the
+working directory when the game is run.  The game-file directories are
+created only by make install, not configure or make.
+.PP
+Individual file names may be specified with
+.BR \-\-save-file ,
+.BR \-\-score-file ,
+.BR \-\-error-file ,
+and
+.BR \-\-screen-file .
+Use the corresponding \-\-save-dir, \-\-score-dir, \-\-error-dir and
+\-\-screen-dir options to override the common directory.
+An empty \-\-save-file= restores the original empty save prompt.
+.PP
+Installation paths can be selected with \-\-prefix, \-\-exec-prefix,
+\-\-bindir, \-\-datarootdir, \-\-mandir, \-\-man6dir and \-\-docdir.
+DESTDIR is available for staged installations.  The script checks curses
+compiler and linker flags; see config.log if the check fails.
+Use ./configure \-\-help for all options.  make clean keeps config.mk;
+make distclean removes it and config.log.  Both preserve game data.
+The direct make PROGRAM= and PROG= forms remain available.
+.SH POSIX TERMINALS
+The current system-curses build uses POSIX termios on macOS and Linux.
+Use the system curses library on macOS and ncursesw on Linux.
+A UTF-8 locale and a terminal of at least 80 columns by 24 rows are
+recommended (the minimum terminal dimensions are required).
+.PP
+Ctrl-C interrupts a running command. Ctrl-backslash requests termination.
+Ctrl-Z suspends the game and restores the shell terminal modes; type
+.B fg
+in the shell to resume. Software flow control is disabled while playing
+so Ctrl-S and Ctrl-Q are delivered to the game.
+The historical internal curses implementation is retained for reference.
+.SH INSTALLATION
+The executable, manual page, and readme can be installed with:
+.sp
+.in +1.0i
+make install
+.in -1.0i
+.sp
+The default prefix is
+.BR /usr/local .
+The install locations can be overridden with variables such as
+.BR PREFIX ,
+.BR DESTDIR ,
+.BR BINDIR ,
+.BR MANDIR ,
+and
+.BR DOCDIR .
+.PP
+If
+.B FILEDIR
+or one of
+.BR SAVEDIR ,
+.BR SCOREDIR ,
+.BR ERRORDIR ,
+or
+.B SCREENDIR
+is specified,
+.B make install
+creates the corresponding run-time file directory.  A plain
+.B make
+build does not create these directories.
+.PP
+For example:
+.sp
+.in +1.0i
+make PROG=rogueclone2 FILEDIR=/var/games/rogueclone2
+.br
+make install PROG=rogueclone2 FILEDIR=/var/games/rogueclone2
+.in -1.0i
+.sp
+creates
+.B /var/games/rogueclone2
+during
+.BR "make install" .
+If
+.B FILEDIR
+is not specified,
+.B make install
+does not create a game-file directory; the files remain relative to the
+directory from which the game is run, unless their individual paths were
+overridden.
+.SH AUTHOR
+Tim Stoehr <tims@zues.TEK.COM>
+
+.SH MACOS PORT NOTE: UTF-8 PLAYER NAMES
+This macOS port preserves UTF-8 character boundaries when storing the
+nickname supplied with
+.B ROGUEOPTS
+.B name=
+in the score file.  Japanese names may still be shortened because the original
+score-file nickname field is fixed at 30 bytes, but they are not cut in the
+middle of a multibyte character.
+
+.SH MACOS PORT NOTES: UTF-8 FRUIT NAMES
+The fruit name specified with
+.B ROGUEOPTS="fruit=..."
+may contain UTF-8 characters, such as Japanese text.
+The original Rogue Clone II option parser keeps option values within a
+30-byte field; this port trims such values only at valid UTF-8 character
+boundaries, so a Japanese fruit name may be shortened but should not be split
+in the middle of a multibyte character.
+For example:
+.PP
+.nf
+    ROGUEOPTS="fruit=りんご" ./rogue
+.fi
+
+.SH FILES
+.B <program>.save
+	Default save file, when a build-time default save name is enabled
+.br
+.B <program>.scores
+	Score file
+.br
+.B <program>.esave
+	Emergency save file
+.br
+.B <program>.screen
+	Screen dump file created by the X command
+.SH SEE ALSO
+Michael C. Toy
+and
+Kenneth C. R. C. Arnold,
+.I "A guide to the Dungeons of Doom"
+.SH MACOS STARTUP AND ANIMATION DELAYS
+This macOS port pauses briefly after the startup message
+.BR "Hello <name>, just a moment while I dig the dungeon..." .
+The pause is 1 second.
+.PP
+Visible thrown-object movement and dragon-flame animation use a small
+30 millisecond delay so that the animation can be seen on modern terminals.
+Running movement uses the same delay when the jump option is disabled, for
+example with
+.BR ROGUEOPTS=nojump .
+With the default jump option enabled, running remains fast and is not redrawn
+step by step.
+
+.SH UTF-8 DISPLAY NOTE
+This macOS port initializes the current locale before starting curses so that
+UTF-8 names, such as Japanese player names supplied with
+.B ROGUEOPTS="name=...",
+can be displayed correctly on the score screen.
+Use a UTF-8 terminal locale.
+
+.SS UTF-8 score display
+The macOS port trims score lines before display and pads highlighted
+score entries by display width.  This prevents reverse video from
+wrapping onto the next terminal line when Japanese or other UTF-8 player
+names are used.
+.SH MACOS PORT NOTE: RING HUNGER RATE
+This macOS port fixes the hunger-rate handling for rings.
+A single slow digestion ring uses food at half the normal rate instead of
+almost never using food.
+Two slow digestion rings stop normal food use.
+One ordinary ring uses food at about one and a half times the normal rate,
+and two ordinary rings use food at twice the normal rate.
+A slow digestion ring and an ordinary ring cancel to the normal rate.
+.SH UTF-8 TEXT INPUT (JEC STAGE 3)
+Use a UTF-8 locale and terminal. Japanese text may be entered in item names
+with
+.B c
+and save file names with
+.BR S .
+Backspace (BS or DEL) removes one complete UTF-8 code point.
+The uppercase X is literal while editing a text field.
+Long file names scroll horizontally in the prompt.
+.B ROGUEOPTS
+.B file=
+accepts up to 253 bytes; the interactive file-name buffer accepts up to
+255 bytes before its terminating NUL.
+The original 30-byte score nickname field (29 bytes plus NUL) and the
+28-byte item calling limit (plus trailing space) are retained.
+Single emoji depend on the terminal and locale; combined emoji and flags
+are not supported. Long messages use the original acknowledgement marker.
+Inventory and score lines are sized by display columns, not bytes.
+With wide ncurses the screen dump contains UTF-8 text.
+The save-record format is unchanged; the transient message row is not saved
+as dungeon text.
+
+.SH LANGUAGE SELECTION (JEC STAGE 4)
+The initial language is selected by
+.B ROGUEOPTS=language=ja
+or
+.B ROGUEOPTS=language=en .
+.B language=auto
+uses the locale environment and overrides the build default.
+Without an explicit runtime setting, use
+.B ./configure --default-language=auto|ja|en
+or
+.B make DEFAULT_LANGUAGE=0
+(0 is auto, 1 Japanese, 2 English).
+.B make japanese , make english
+and
+.B make original
+build with the corresponding initial language (English for original),
+without changing Clone II's game rules or config.mk.
+.PP
+Uppercase
+.B E
+opens a bilingual prompt in the message line.
+Press j for Japanese, e for English, or Escape to cancel.
+This costs no turn. There is no o command or options screen.
+The default fruit name follows the language; custom fruit names do not.
+The startup setting determines the language when restoring a saved game.
+Gameplay messages and item descriptions are bilingual in stage 5.
+Generated titles are localized for display only, preserving the original
+identification data and user-assigned names. Score headings and immediate
+death messages and score-list reasons are bilingual.
+Use a UTF-8 terminal and locale.
+
+.SS Bilingual score list
+New entries keep the original fixed-size records but store a compact
+language-neutral reason. The current language determines the displayed
+reason; complete older English reasons are also translated in Japanese mode.
+Older executables may display the internal @RC2 code for new scores.
+Back up the score file before using an older executable.
+The native save layout is unchanged; cross-OS or cross-ABI restore is not
+supported by this format. Successful ordinary restore closes and deletes
+the save file as before; wizard restore retains it.

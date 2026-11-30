@@ -1,0 +1,17 @@
+*.o
+*.exe
+/rogue
+/rogueclone2
+/filedefs.h
+/buildflags.stamp
+/config.mk
+/config.log
+/windows/filedefs.win.h
+/windows/buildflags.win.stamp
+*.tmp
+*.save
+*.scores
+*.esave
+*.screen
+/rogue_clone-ii.jec.*_src.tar.gz
+/rogue_clone-ii.jec.*_win.zip

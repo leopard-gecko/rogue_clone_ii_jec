@@ -1,0 +1,4 @@
+#ifndef ROGUE_JEC_VERSION_H
+#define ROGUE_JEC_VERSION_H
+#define ROGUE_JEC_VERSION "001"
+#endif

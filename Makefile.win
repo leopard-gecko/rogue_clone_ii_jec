@@ -1,0 +1,159 @@
+# Windows 10/11, MSYS2 UCRT64 + PDCursesMod VT (only).
+.DEFAULT_GOAL := all
+CC = gcc
+WINDRES ?= windres
+MINGW_PREFIX ?= /ucrt64
+ifneq ($(origin PDC_BACKEND),undefined)
+$(error PDC_BACKEND is obsolete; this build uses VT only)
+endif
+# Build-time file naming.
+#
+# PROGRAM controls the executable name.  PROG is accepted as a
+# shorter alias for PROGRAM.  By default the executable is named
+# rogueclone2 and the generated files are named after PROGRAM:
+#
+#   make PROGRAM=rogueclone2
+#   make PROG=rogueclone2
+#
+# either command creates rogueclone2 and uses these built-in defaults:
+#   rogueclone2.save    normal save-file prompt default
+#   rogueclone2.scores  score file
+#   rogueclone2.esave   emergency save file
+#   rogueclone2.screen  screen dump file
+#
+# The old no-default-save behavior can be restored with SAVEFILE=.
+# FILEDIR is a common directory for all generated files.  Per-file
+# directories override it.  Absolute paths and paths beginning with ~ do
+# not use the directory variables.
+PROG ?=
+CONFIG_PROGRAM ?= rogueclone2
+PROGRAM ?= $(if $(PROG),$(PROG),$(CONFIG_PROGRAM))
+FILE_PREFIX ?= $(PROGRAM)
+FILEDIR ?=
+
+SAVEFILE ?= $(FILE_PREFIX).save
+SCOREFILE ?= $(FILE_PREFIX).scores
+ERRORFILE ?= $(FILE_PREFIX).esave
+SCREENFILE ?= $(FILE_PREFIX).screen
+
+SAVEDIR ?= $(FILEDIR)
+SCOREDIR ?= $(FILEDIR)
+ERRORDIR ?= $(FILEDIR)
+SCREENDIR ?= $(FILEDIR)
+
+# Compatibility aliases for earlier option names.
+SAVE_FILE ?=
+SAVE_DIR ?=
+SCORE_FILE ?=
+SCORE_DIR ?=
+ERROR_FILE ?=
+ERROR_DIR ?=
+SCREEN_FILE ?=
+SCREEN_DIR ?=
+ifneq ($(SAVE_FILE),)
+SAVEFILE := $(SAVE_FILE)
+endif
+ifneq ($(SAVE_DIR),)
+SAVEDIR := $(SAVE_DIR)
+endif
+ifneq ($(SCORE_FILE),)
+SCOREFILE := $(SCORE_FILE)
+endif
+ifneq ($(SCORE_DIR),)
+SCOREDIR := $(SCORE_DIR)
+endif
+ifneq ($(ERROR_FILE),)
+ERRORFILE := $(ERROR_FILE)
+endif
+ifneq ($(ERROR_DIR),)
+ERRORDIR := $(ERROR_DIR)
+endif
+ifneq ($(SCREEN_FILE),)
+SCREENFILE := $(SCREEN_FILE)
+endif
+ifneq ($(SCREEN_DIR),)
+SCREENDIR := $(SCREEN_DIR)
+endif
+
+# Quote whole shell arguments and expand leading ~/ without splitting spaces.
+ifeq ($(strip $(HOME)),)
+ifneq ($(filter ~ ~/%,$(FILEDIR) $(SAVEDIR) $(SCOREDIR) $(ERRORDIR) $(SCREENDIR) $(SAVEFILE) $(SCOREFILE) $(ERRORFILE) $(SCREENFILE)),)
+$(error HOME is required for paths beginning with ~)
+endif
+endif
+shell_quote = '$(subst ','"'"',$(1))'
+# Avoid shell ${parameter#pattern} here: GNU make 3.81 (macOS) can
+# treat the hash as the start of a Makefile comment inside $(shell ...).
+expand_home = $(shell p=$(call shell_quote,$(1)); if [ "$$p" = '~' ]; then printf '%s' "$$HOME"; elif [ "$$(printf '%.2s' "$$p")" = '~/' ]; then printf '%s%s' "$${HOME%/}" "$$(printf '%s' "$$p" | cut -c2-)"; else printf '%s' "$$p"; fi)
+is_absolute = $(or $(filter /% ~%,$(firstword $(1))),$(findstring :/,$(1)))
+join_path = $(if $(strip $(1)),$(if $(and $(strip $(2)),$(if $(call is_absolute,$(1)),,1)),$(2)/$(1),$(1)))
+# Convert MSYS absolute paths to native Windows paths; keep relative paths.
+native_path = $(if $(filter /%,$(firstword $(1))),$(or $(shell cygpath -am $(call shell_quote,$(1))),$(error cygpath could not convert $(1))),$(1))
+BUILT_SAVEFILE := $(call native_path,$(call expand_home,$(call join_path,$(SAVEFILE),$(SAVEDIR))))
+BUILT_SCOREFILE := $(call native_path,$(call expand_home,$(call join_path,$(SCOREFILE),$(SCOREDIR))))
+BUILT_ERRORFILE := $(call native_path,$(call expand_home,$(call join_path,$(ERRORFILE),$(ERRORDIR))))
+BUILT_SCREENFILE := $(call native_path,$(call expand_home,$(call join_path,$(SCREENFILE),$(SCREENDIR))))
+
+
+DEFAULT_LANGUAGE ?= 0
+ifeq ($(filter $(DEFAULT_LANGUAGE),0 1 2),)
+$(error DEFAULT_LANGUAGE must be 0 (auto), 1 (Japanese), or 2 (English))
+endif
+CFLAGS ?= -O2 -g
+CPPFLAGS ?=
+LDFLAGS ?=
+PORT_CFLAGS = -std=gnu11 -fwrapv -Wall -Wextra -Werror=implicit-function-declaration -Werror=implicit-int -Werror=return-type
+CURSES_CFLAGS ?= -I$(MINGW_PREFIX)/include/pdcurses
+CURSES_LIBS ?= -lpdcurses_vt
+WIN_CPPFLAGS = -D_WIN32_WINNT=0x0A00 -DPDC_WIDE=1 -DPDC_FORCE_UTF8=1 -DDEFAULT_LANGUAGE=$(DEFAULT_LANGUAGE) -I. $(CURSES_CFLAGS)
+WIN_LIBS = $(CURSES_LIBS) -lwinmm -luser32 -lgdi32 -lcomdlg32 -lshell32 -lshlwapi -ladvapi32
+SOURCES = hit.c init.c inventory.c level.c main.c message.c monster.c move.c object.c pack.c play.c random.c ring.c room.c save.c score.c spec_hit.c throw.c trap.c use.c zap.c unicode_text.c language.c windows/machdep_win.c windows/unicode_width.c
+OBJS = $(SOURCES:.c=.win.o)
+EXE = $(PROGRAM).exe
+ICON_OBJ = windows/rogue-icon.win.o
+.PHONY: all japanese english original clean distclean FORCE
+all: $(EXE)
+FORCE:
+# C string quoting for generated filedefs.h.
+c_string = $(subst ",\",$(subst \,\\,$(1)))
+
+windows/filedefs.win.h: FORCE
+	@set -e; tmp=$@.tmp; \
+	if [ $$(printf %s $(call shell_quote,$(BUILT_SAVEFILE)) | wc -c) -gt 253 ]; then echo "Default save path is too long (maximum 253 bytes)" >&2; exit 1; fi; \
+	{ \
+		printf '%s\n' '/* Automatically generated by Makefile.win. Do not edit. */' \
+		    '#ifndef ROGUE_FILEDEFS_H' '#define ROGUE_FILEDEFS_H' \
+		    $(call shell_quote,#define SAVEFILE "$(call c_string,$(BUILT_SAVEFILE))") \
+		    $(call shell_quote,#define SCOREFILE "$(call c_string,$(BUILT_SCOREFILE))") \
+		    $(call shell_quote,#define ERRORFILE "$(call c_string,$(BUILT_ERRORFILE))") \
+		    $(call shell_quote,#define SCREENFILE "$(call c_string,$(BUILT_SCREENFILE))") '#endif'; \
+	} > "$$tmp"; \
+	if test -f $@ && cmp -s "$$tmp" $@; then rm -f "$$tmp"; else mv -f "$$tmp" $@; fi
+
+# Also rebuild if configure/compiler flags change, not just file names.
+windows/buildflags.win.stamp: FORCE
+	@set -e; printf '%s\n' $(call shell_quote,$(CC) $(CFLAGS) $(CPPFLAGS) $(PORT_CFLAGS) $(WIN_CPPFLAGS) $(LDFLAGS) $(WIN_LIBS)) > $@.tmp; \
+	if test -f $@ && cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+
+
+%.win.o: %.c rogue.h unicode_text.h language.h windows/rogue_windows.h windows/filedefs.win.h windows/buildflags.win.stamp Makefile.win version.h
+	$(CC) $(PORT_CFLAGS) $(CFLAGS) $(CPPFLAGS) $(WIN_CPPFLAGS) -c $< -o $@
+$(ICON_OBJ): windows/rogue-icon.rc windows/rogue-clone-ii.ico
+	$(WINDRES) -Iwindows -i windows/rogue-icon.rc -o $@ -O coff
+$(EXE): $(OBJS) $(ICON_OBJ)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o "$@" $(OBJS) $(ICON_OBJ) $(WIN_LIBS)
+japanese:
+	$(MAKE) -f Makefile.win all DEFAULT_LANGUAGE=1
+english:
+	$(MAKE) -f Makefile.win all DEFAULT_LANGUAGE=2
+original:
+	$(MAKE) -f Makefile.win all DEFAULT_LANGUAGE=$(if $(filter command line,$(origin DEFAULT_LANGUAGE)),$(DEFAULT_LANGUAGE),2)
+clean:
+	rm -f $(OBJS) $(ICON_OBJ) "$(EXE)" windows/filedefs.win.h windows/filedefs.win.h.tmp windows/buildflags.win.stamp windows/buildflags.win.stamp.tmp
+distclean: clean
+
+include dist.mk
+
+.PHONY: dist.win
+dist.win:
+	@sh tools/dist.sh win "$(DIST_WIN_NAME)"

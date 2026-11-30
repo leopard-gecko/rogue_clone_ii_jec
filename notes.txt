@@ -1,0 +1,18 @@
+This is rogue 5.3 clone version II, the most common of Tim Stoehr's rogue
+clones. He released it on the usenet newsgroup net.sources.games on November
+25, 1986, and then again to comp.sources.games on May 11, 1987. He posted two
+patches to fix bugs and portability issues shortly afterwards. A patch to add
+VMS support, written by Mike Zraly, was posted to comp.sources.games on
+September 13, 1991. The enclosed code has only the first two patches applied.
+
+This version of rogue clone is widely believed to be in the public domain since
+it was released prior to March 1, 1988 (the effective date of the Berne
+Convention Implementation Act) and has no copyright notice. It does however,
+come with a license and so cannot be in the public domain. Whatever the
+copyright status, the license states that it is freely distributable.
+
+This code was downloaded from the comp.sources.games archive at
+ftp://ftp.uu.net/usenet/comp.sources.games/volume1/rogue/
+
+Michael Lehotay
+19 June 2003
