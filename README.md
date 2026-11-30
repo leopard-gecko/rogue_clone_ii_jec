@@ -94,7 +94,7 @@ ROGUEOPTS='language=en' ./rogue
 
 `make FILEDIR=...` または `./configure --file-dir=...` で保存先を指定できます。`SAVEFILE` / `SCOREFILE` / `ERRORFILE` / `SCREENFILE`、`SAVEDIR` / `SCOREDIR` / `ERRORDIR` / `SCREENDIR` も指定可能です。指定ディレクトリは `make install` 時に作成され、通常のビルドでは作成されません。`SAVEFILE=` はセーブ名の既定値を空にします。
 
-通常、再開に成功するとセーブファイルは削除されます。異なるOS・ABI間でのセーブ互換性は保証しません。スコアは同じファイルを日英表示できます。古いスコアの判別可能な死因も翻訳します。新版のスコアを旧版で表示すると内部識別子が見える場合があります。更新前にゲームデータをバックアップしてください。
+通常、再開に成功するとセーブファイルは削除されます。
 
 ## 配布用アーカイブ
 

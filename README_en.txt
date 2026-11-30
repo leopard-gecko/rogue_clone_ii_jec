@@ -88,9 +88,7 @@ Files are created in the working directory by default:
     rogueclone2.esave   emergency save
     rogueclone2.screen  screen dump
 
-A normal successful restore removes the save file. Save compatibility
-across OSes is not guaranteed. Back up your data before upgrading.
-The same score file can be displayed in Japanese or English.
+A normal successful restore removes the save file.
 Japanese text and single emoji are supported; flags and compound emoji
 are outside the supported scope.
 

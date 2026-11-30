@@ -93,7 +93,7 @@ The default game files are `rogue.save`, `rogue.scores`, `rogue.esave` and `rogu
 
 Use `make FILEDIR=...` or `./configure --file-dir=...` to select a common data directory. Individual `SAVEFILE`, `SCOREFILE`, `ERRORFILE`, `SCREENFILE`, `SAVEDIR`, `SCOREDIR`, `ERRORDIR` and `SCREENDIR` overrides are also supported. Configured data directories are created by `make install`, not an ordinary build. `SAVEFILE=` leaves the default save name empty.
 
-A normal successful restore removes the saved file. Save compatibility across OSes and ABIs is not guaranteed. Scores can be displayed in either language from the same file. Recognizable legacy English reasons are translated; older executables may display internal identifiers from new scores. Back up game data before upgrading.
+A normal successful restore removes the saved file.
 
 ## Distribution archives
 

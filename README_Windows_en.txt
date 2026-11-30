@@ -75,8 +75,6 @@ SCOREFILE=, ERRORFILE=, SCREENFILE= or the individual directory settings
 SAVEDIR=, SCOREDIR=, ERRORDIR=, SCREENDIR= to select game-file paths.
 Create custom directories before launching. Prefer C:/Users/... for
 Windows absolute paths. Default data are in the working directory.
-The same score file can be displayed in either language. Save files are
-not guaranteed to be portable between Windows and macOS/Linux.
 
 4. Windows-specific behavior
 ----------------------------
