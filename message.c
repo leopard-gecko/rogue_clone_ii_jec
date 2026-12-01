@@ -17,6 +17,7 @@
 #include <wchar.h>
 #include <limits.h>
 #include "rogue.h"
+#include "version.h"
 #ifdef _WIN32
 #define fopen rc2_win_fopen
 #endif
@@ -40,7 +41,12 @@ extern short cur_level;
 static void
 message_more(void)
 {
-    utf8_draw(0, msg_col, MORE, DCOLS - 1 - msg_col);
+    int marker_col = msg_col;
+    int last_col = DCOLS - 1 - utf8_display_width(MORE);
+    /* A full-width version line needs no marker until another message
+     * arrives. If it does, keep the acknowledgement marker visible. */
+    if (marker_col > last_col) marker_col = last_col;
+    utf8_draw(0, marker_col, MORE, DCOLS - 1 - marker_col);
     refresh();
     wait_for_ack();
     move(0, 0);
@@ -52,6 +58,7 @@ message(char *msg, boolean intrpt)
 {
     const char *part;
     size_t n;
+    int page_width;
     char page[sizeof(msg_line)];
     if (!save_is_interactive) return;
     if (intrpt) {
@@ -62,8 +69,15 @@ message(char *msg, boolean intrpt)
     if (!msg_cleared) message_more();
     utf8_copy(msg_line, msg, sizeof(msg_line));
     part = msg_line;
+    page_width = DCOLS - 1 - utf8_display_width(MORE);
+    /* Preserve the complete original version text and JEC suffix on
+     * one line, including when Ctrl-P repeats the version message.
+     * Other messages retain the normal continuation-marker reservation. */
+    if (!strcmp(msg_line, ROGUE_VERSION_TEXT) &&
+        utf8_display_width(msg_line) <= DCOLS - 2)
+        page_width = DCOLS - 1;
     for (;;) {
-        n = utf8_prefix(part, strlen(part), DCOLS - 1 - utf8_display_width(MORE));
+        n = utf8_prefix(part, strlen(part), page_width);
         memcpy(page, part, n);
         page[n] = 0;
         move(0, 0);

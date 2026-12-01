@@ -200,7 +200,7 @@ machdep.o: machdep.c rogue.h
 main.o: main.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c main.c -o $@
 
-message.o: message.c rogue.h
+message.o: message.c rogue.h version.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c message.c -o $@
 
 monster.o: monster.c rogue.h
@@ -215,7 +215,7 @@ object.o: object.c rogue.h
 pack.o: pack.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c pack.c -o $@
 
-play.o: play.c rogue.h
+play.o: play.c rogue.h version.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c play.c -o $@
 
 random.o: random.c

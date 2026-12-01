@@ -165,7 +165,7 @@ CH:
 			throw();
 			break;
 		case 'v':
-			message("rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims; JEC " ROGUE_JEC_VERSION, 0);
+			message(ROGUE_VERSION_TEXT, 0);
 			break;
 		case 'Q':
 			quit(0);
