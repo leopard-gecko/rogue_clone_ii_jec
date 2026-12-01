@@ -96,20 +96,7 @@ SAVEDIR=, SCOREDIR=, ERRORDIR=, SCREENDIR= to select game-file paths.
 Create custom directories before launching. Prefer C:/Users/... for
 Windows absolute paths. Default data are in the working directory.
 
-## 4. Windows-specific behavior
-
-Direct launches request an 80x24 terminal; shell launches do not resize.
-Cursor rendering uses the terminal's default shape after redraw and exit.
-Single emoji and Japanese input use UTF-16 console input and UTF-8 output.
-Ctrl-C can interrupt continuous movement/combat; queued input or an
-alternate terminal may limit this. Ctrl-Break requests an emergency save
-at a safe game-processing point if the console event is received.
-Emergency saves during forced terminal closure or shutdown are not assured.
-The skull keeps the original top-row prompt, with a wait even after
-continuous combat deaths. The Windows score screen waits for Space.
-POSIX Ctrl-Z job control is not available on Windows.
-
-## 5. Distribution archive
+## 4. Distribution archive
 
 ```sh
 pacman -S --needed zip
@@ -123,7 +110,7 @@ LICENSE.txt. The source copies of the distribution READMEs are [Japanese](window
 No game files, personal paths or source files are included.
 Windows Terminal is the target; no separate ConsoleHost backend is provided.
 
-## 6. A Guide to the Dungeons of Doom
+## 5. A Guide to the Dungeons of Doom
 
 For gameplay, screen layout, commands, combat, items and options,
 see the online guide for Rogue Clone II (Japanese):
