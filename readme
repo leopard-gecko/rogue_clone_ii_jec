@@ -475,6 +475,6 @@ and fruit options continue to be read from ROGUEOPTS at startup.
 
 Windows basic port (JEC stage 7)
 --------------------------------
-See README_Windows.txt for the MSYS2 UCRT64 / PDCursesMod VT build.
+See README_Windows.md for the MSYS2 UCRT64 / PDCursesMod VT build.
 The Windows build is separate from configure and the Unix object files.
 Windows compilation and terminal behavior still require native testing.

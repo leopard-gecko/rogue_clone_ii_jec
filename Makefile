@@ -3,7 +3,7 @@ include Makefile.win
 else
 ROGUE_OBJS = curses.o hit.o init.o inventory.o level.o machdep.o main.o \
     message.o monster.o move.o object.o pack.o play.o random.o ring.o \
-    room.o save.o score.o spec_hit.o throw.o trap.o use.o zap.o unicode_text.o language.o
+    room.o save.o score.o spec_hit.o throw.o trap.o use.o zap.o jec/unicode_text.o jec/language.o
 
 .DEFAULT_GOAL := all
 -include config.mk
@@ -49,6 +49,9 @@ INSTALL_DIR ?= $(INSTALL) -d
 PROG ?=
 CONFIG_PROGRAM ?= rogue
 PROGRAM ?= $(if $(PROG),$(PROG),$(CONFIG_PROGRAM))
+ifeq ($(PROGRAM),jec)
+$(error PROGRAM jec is reserved for JEC sources)
+endif
 FILE_PREFIX ?= $(PROGRAM)
 FILEDIR ?=
 
@@ -174,7 +177,7 @@ buildflags.stamp: FORCE
 
 FORCE:
 
-$(ROGUE_OBJS): filedefs.h buildflags.stamp Makefile unicode_text.h language.h version.h
+$(ROGUE_OBJS): filedefs.h buildflags.stamp Makefile jec/unicode_text.h jec/language.h jec/version.h
 
 $(PROGRAM): $(ROGUE_OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) $(ROGUE_OBJS) $(LIBS) -o $(PROGRAM)
@@ -200,7 +203,7 @@ machdep.o: machdep.c rogue.h
 main.o: main.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c main.c -o $@
 
-message.o: message.c rogue.h version.h
+message.o: message.c rogue.h jec/version.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c message.c -o $@
 
 monster.o: monster.c rogue.h
@@ -215,7 +218,7 @@ object.o: object.c rogue.h
 pack.o: pack.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c pack.c -o $@
 
-play.o: play.c rogue.h version.h
+play.o: play.c rogue.h jec/version.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c play.c -o $@
 
 random.o: random.c
@@ -248,11 +251,11 @@ use.o: use.c rogue.h
 zap.o: zap.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c zap.c -o $@
 
-unicode_text.o: unicode_text.c rogue.h unicode_text.h
-	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c unicode_text.c -o $@
+jec/unicode_text.o: jec/unicode_text.c rogue.h jec/unicode_text.h
+	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -I. -c jec/unicode_text.c -o $@
 
-language.o: language.c rogue.h language.h
-	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c language.c -o $@
+jec/language.o: jec/language.c rogue.h jec/language.h
+	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -I. -c jec/language.c -o $@
 
 install: all
 	$(MAKE) install-file-dirs
@@ -281,7 +284,7 @@ reinstall: uninstall
 	$(MAKE) install
 
 clean:
-	rm -f $(ROGUE_OBJS) "$(PROGRAM)" rogue filedefs.h filedefs.h.tmp buildflags.stamp buildflags.stamp.tmp
+	rm -f $(ROGUE_OBJS) unicode_text.o language.o "$(PROGRAM)" rogue filedefs.h filedefs.h.tmp buildflags.stamp buildflags.stamp.tmp
 
 distclean: clean
 	rm -f config.mk config.log config.mk.tmp

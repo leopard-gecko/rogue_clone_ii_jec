@@ -107,7 +107,7 @@ CURSES_CFLAGS ?= -I$(MINGW_PREFIX)/include/pdcurses
 CURSES_LIBS ?= -lpdcurses_vt
 WIN_CPPFLAGS = -D_WIN32_WINNT=0x0A00 -DPDC_WIDE=1 -DPDC_FORCE_UTF8=1 -DDEFAULT_LANGUAGE=$(DEFAULT_LANGUAGE) -I. $(CURSES_CFLAGS)
 WIN_LIBS = $(CURSES_LIBS) -lwinmm -luser32 -lgdi32 -lcomdlg32 -lshell32 -lshlwapi -ladvapi32
-SOURCES = hit.c init.c inventory.c level.c main.c message.c monster.c move.c object.c pack.c play.c random.c ring.c room.c save.c score.c spec_hit.c throw.c trap.c use.c zap.c unicode_text.c language.c windows/machdep_win.c windows/unicode_width.c
+SOURCES = hit.c init.c inventory.c level.c main.c message.c monster.c move.c object.c pack.c play.c random.c ring.c room.c save.c score.c spec_hit.c throw.c trap.c use.c zap.c jec/unicode_text.c jec/language.c windows/machdep_win.c windows/unicode_width.c
 OBJS = $(SOURCES:.c=.win.o)
 EXE = $(PROGRAM).exe
 ICON_OBJ = windows/rogue-icon.win.o
@@ -136,7 +136,7 @@ windows/buildflags.win.stamp: FORCE
 	if test -f $@ && cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 
-%.win.o: %.c rogue.h unicode_text.h language.h windows/rogue_windows.h windows/filedefs.win.h windows/buildflags.win.stamp Makefile.win version.h
+%.win.o: %.c rogue.h jec/unicode_text.h jec/language.h windows/rogue_windows.h windows/filedefs.win.h windows/buildflags.win.stamp Makefile.win jec/version.h
 	$(CC) $(PORT_CFLAGS) $(CFLAGS) $(CPPFLAGS) $(WIN_CPPFLAGS) -c $< -o $@
 $(ICON_OBJ): windows/rogue-icon.rc windows/rogue-clone-ii.ico
 	$(WINDRES) -Iwindows -i windows/rogue-icon.rc -o $@ -O coff
@@ -149,7 +149,7 @@ english:
 original:
 	$(MAKE) -f Makefile.win all DEFAULT_LANGUAGE=$(if $(filter command line,$(origin DEFAULT_LANGUAGE)),$(DEFAULT_LANGUAGE),2)
 clean:
-	rm -f $(OBJS) $(ICON_OBJ) "$(EXE)" windows/filedefs.win.h windows/filedefs.win.h.tmp windows/buildflags.win.stamp windows/buildflags.win.stamp.tmp
+	rm -f $(OBJS) unicode_text.win.o language.win.o $(ICON_OBJ) "$(EXE)" windows/filedefs.win.h windows/filedefs.win.h.tmp windows/buildflags.win.stamp windows/buildflags.win.stamp.tmp
 distclean: clean
 
 include dist.mk

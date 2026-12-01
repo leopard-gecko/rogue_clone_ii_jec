@@ -26,8 +26,8 @@
 #else
 #include "filedefs.h"
 #endif
-#include "unicode_text.h"
-#include "language.h"
+#include "jec/unicode_text.h"
+#include "jec/language.h"
 
 #define NOTHING		((unsigned short)     0)
 #define OBJECT		((unsigned short)    01)

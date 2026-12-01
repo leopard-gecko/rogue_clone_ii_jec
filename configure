@@ -95,7 +95,7 @@ for opt in "$@"; do
         --screen-dir=*) screendir=$value ;;
     esac
 done
-case "$program" in ''|*[!A-Za-z0-9_.-]*|[-.]*|Makefile|configure|readme|manifest|FORCE|all|clean|distclean|dist.src|dist.win|version.h|LICENSE.txt|README.md|README_en.md|install|uninstall|reinstall|japanese|english|original|install-file-dirs|filedefs.h|buildflags.stamp|config.mk|config.log|rogue.6|*.o|*.c|*.h|*.save|*.scores|*.esave|*.screen) fail "invalid or reserved program name: $program" ;; esac
+case "$program" in ''|*[!A-Za-z0-9_.-]*|[-.]*|Makefile|configure|readme|manifest|FORCE|all|clean|distclean|dist.src|dist.win|jec|version.h|LICENSE.txt|README.md|README_en.md|install|uninstall|reinstall|japanese|english|original|install-file-dirs|filedefs.h|buildflags.stamp|config.mk|config.log|rogue.6|*.o|*.c|*.h|*.save|*.scores|*.esave|*.screen) fail "invalid or reserved program name: $program" ;; esac
 for value in "${scorefile-x}" "${errorfile-x}" "${screenfile-x}"; do
     [ -n "$value" ] || fail 'score, error and screen file names cannot be empty'
 done

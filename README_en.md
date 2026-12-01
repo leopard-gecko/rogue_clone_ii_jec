@@ -98,7 +98,7 @@ A normal successful restore removes the saved file.
 ## Distribution archives
 
 - `make dist.src` creates a source tar.gz without local build artifacts or game data.
-- See `README_Windows_en.txt` for Windows build instructions and `make dist.win` under UCRT64 for the Windows distribution.
+- See [Windows build guide (English)](README_Windows_en.md) for Windows build instructions and `make dist.win` under UCRT64 for the Windows distribution.
 
 ## Original work and license
 

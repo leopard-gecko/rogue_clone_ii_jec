@@ -99,7 +99,7 @@ ROGUEOPTS='language=en' ./rogue
 ## 配布用アーカイブ
 
 - `make dist.src`：ソースアーカイブ（tar.gz）。ローカルのビルド生成物やゲームデータを含みません。
-- Windowsのビルド方法は `README_Windows.txt`、配布方法は `make dist.win`（UCRT64）を参照してください。
+- Windowsのビルド方法は [Windows用README（日本語）](README_Windows.md)、配布方法は `make dist.win`（UCRT64）を参照してください。
 
 ## 原典・ライセンス
 

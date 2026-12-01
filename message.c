@@ -17,7 +17,7 @@
 #include <wchar.h>
 #include <limits.h>
 #include "rogue.h"
-#include "version.h"
+#include "jec/version.h"
 #ifdef _WIN32
 #define fopen rc2_win_fopen
 #endif

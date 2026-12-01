@@ -11,7 +11,7 @@
  */
 
 #include "rogue.h"
-#include "version.h"
+#include "jec/version.h"
 
 boolean interrupted = 0;
 char *unknown_command = "unknown command";
