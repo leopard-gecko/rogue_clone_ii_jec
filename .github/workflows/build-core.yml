@@ -1,0 +1,149 @@
+name: Build Rogue Clone II JEC (shared jobs)
+on:
+  workflow_call:
+    inputs:
+      target_sha:
+        type: string
+        required: false
+        default: ''
+      release_number:
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            name: macos-arm64
+          - os: ubuntu-24.04
+            name: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - name: Verify release version
+        if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
+        env:
+          REQUESTED_RELEASE: ${{ inputs.release_number }}
+        run: |
+          set -euo pipefail
+          number="$REQUESTED_RELEASE"
+          if [[ -z "$number" ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]{1,3}$ ]] || { echo 'Invalid release tag' >&2; exit 1; }
+            digits="${GITHUB_REF_NAME#v}"
+            printf -v number '%03d' "$((10#$digits))"
+          fi
+          [[ "$number" =~ ^[0-9]{3}$ ]]
+          grep -Fxq "#define ROGUE_JEC_VERSION \"${number}\"" jec/version.h || {
+            echo "jec/version.h does not match release $number" >&2; exit 1;
+          }
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y build-essential libncurses-dev pkg-config
+      - name: Build normal and English-default editions
+        run: |
+          set -eu
+          make PROG=rogueclone2
+          make original PROG=rogueclone2
+          make clean PROG=rogueclone2
+          ./configure --program=rogueclone2 --prefix="$RUNNER_TEMP/rc2-install"
+          make
+          make install
+          test -x "$RUNNER_TEMP/rc2-install/bin/rogueclone2"
+          make uninstall
+          make distclean
+      - name: Create source archive
+        if: runner.os == 'Linux'
+        run: |
+          make dist.src
+          tar -tzf rogue_clone-ii.jec.*_src.tar.gz
+          archives=(rogue_clone-ii.jec.*_src.tar.gz)
+          test "${#archives[@]}" -eq 1
+          test -s "${archives[0]}"
+      - uses: actions/upload-artifact@v6
+        if: runner.os == 'Linux'
+        with:
+          name: rogue-clone-ii-source
+          path: rogue_clone-ii.jec.*_src.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: runner.os == 'Linux' && (inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag'))
+        with:
+          name: release-source-tarball
+          path: rogue_clone-ii.jec.*_src.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Preserve Unix line endings
+        shell: pwsh
+        run: git config --global core.autocrlf input
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make zip unzip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-pdcurses
+      - name: Verify release version
+        if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
+        env:
+          REQUESTED_RELEASE: ${{ inputs.release_number }}
+        run: |
+          set -euo pipefail
+          number="$REQUESTED_RELEASE"
+          if [[ -z "$number" ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]{1,3}$ ]] || { echo 'Invalid release tag' >&2; exit 1; }
+            digits="${GITHUB_REF_NAME#v}"
+            printf -v number '%03d' "$((10#$digits))"
+          fi
+          [[ "$number" =~ ^[0-9]{3}$ ]]
+          grep -Fxq "#define ROGUE_JEC_VERSION \"${number}\"" jec/version.h || {
+            echo "jec/version.h does not match release $number" >&2; exit 1;
+          }
+      - name: Build Windows distribution
+        run: |
+          set -eu
+          make dist.win
+          mkdir -p dist
+          archives=(rogue_clone-ii.jec.*_win.zip)
+          test "${#archives[@]}" -eq 1
+          test -s "${archives[0]}"
+          unzip -tq "${archives[0]}"
+          unzip -q "${archives[0]}" -d dist
+          for f in rogueclone2.exe README_ja.txt README_en.txt LICENSE.txt; do
+            test -f "dist/Rogue Clone II/$f"
+          done
+          test "$(find 'dist/Rogue Clone II' -maxdepth 1 -type f | wc -l)" -eq 4
+          test -z "$(find dist -type f -iname '*.zip' -print -quit)"
+          objdump -p 'dist/Rogue Clone II/rogueclone2.exe' | grep 'DLL Name:'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: rogue-clone-ii-windows-x64
+          path: dist/
+          if-no-files-found: error
+      # Keep the original ZIP separate from the unpacked CI artifact.
+      - uses: actions/upload-artifact@v6
+        if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
+        with:
+          name: release-windows-zip
+          path: rogue_clone-ii.jec.*_win.zip
+          if-no-files-found: error
+          compression-level: 0

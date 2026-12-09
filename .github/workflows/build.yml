@@ -1,82 +1,91 @@
-name: Build
+name: Build Rogue Clone II JEC
 on:
   push:
+    branches: ['**']
+    tags: ['v[0-9]*']
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  unix:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-15
-            name: macos-arm64
-          - os: ubuntu-24.04
-            name: linux-x64
-    runs-on: ${{ matrix.os }}
+  build:
+    uses: ./.github/workflows/build-core.yml
+    permissions:
+      contents: read
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: rogue-clone-ii-release-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v6
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y build-essential libncurses-dev pkg-config
-      - name: Build normal and English-default editions
-        run: |
-          set -eu
-          make PROG=rogueclone2
-          make original PROG=rogueclone2
-          make clean PROG=rogueclone2
-          ./configure --program=rogueclone2 --prefix="$RUNNER_TEMP/rc2-install"
-          make
-          make install
-          test -x "$RUNNER_TEMP/rc2-install/bin/rogueclone2"
-          make uninstall
-          make distclean
-      - name: Create source archive
-        if: runner.os == 'Linux'
-        run: |
-          make dist.src
-          tar -tzf rogue_clone-ii.jec.*_src.tar.gz
-      - uses: actions/upload-artifact@v6
-        if: runner.os == 'Linux'
+      - name: Checkout the tested source
+        uses: actions/checkout@v6
         with:
-          name: rogue-clone-ii-source
-          path: rogue_clone-ii.jec.*_src.tar.gz
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download source archive
+        uses: actions/download-artifact@v6
+        with:
+          name: release-source-tarball
+          path: release/source
+      - name: Download original Windows ZIP
+        uses: actions/download-artifact@v6
+        with:
+          name: release-windows-zip
+          path: release/windows
+      - name: Validate release assets and generate Homebrew Formula
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare-release-assets.py --tag "$TAG" --source-dir release/source --windows-dir release/windows --output-dir homebrew-formulas
+          ruby -c homebrew-formulas/rogue-c2.rb
+      - name: Create draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          releases=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<< "$releases"; then
+            echo "Release $TAG already exists; leaving it untouched." >&2; exit 1
+          fi
+          # Verify that the tag still resolves to the exact tested commit.
+          actual=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${TAG}" --jq '.sha')
+          [[ "$actual" == "$(git rev-parse HEAD)" ]] || { echo 'Tag moved during build' >&2; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]{1,3}$ ]]
+          digits="${TAG#v}"
+          printf -v number '%03d' "$((10#$digits))"
+          gh release create "$TAG" "release/source/rogue_clone-ii.jec.${number}_src.tar.gz" "release/windows/rogue_clone-ii.jec.${number}_win.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Rogue Clone II JEC $number" \
+            --notes "Rogue Clone II JEC $number source and Windows distribution."
+      - name: Upload Homebrew Formula
+        uses: actions/upload-artifact@v6
+        with:
+          name: homebrew-formulas-${{ github.ref_name }}
+          path: homebrew-formulas/
           if-no-files-found: error
-  windows:
-    runs-on: windows-2022
-    defaults:
-      run:
-        shell: msys2 {0}
-    steps:
-      - name: Preserve Unix line endings
-        shell: pwsh
-        run: git config --global core.autocrlf input
-      - uses: actions/checkout@v6
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: true
-          install: >-
-            make zip unzip
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-binutils
-            mingw-w64-ucrt-x86_64-pdcurses
-      - name: Build Windows distribution
+      - name: Show release asset checksums
+        env:
+          TEST_MODE: 'false'
         run: |
-          set -eu
-          make dist.win
-          mkdir -p dist
-          unzip -q rogue_clone-ii.jec.*_win.zip -d dist
-          for f in rogueclone2.exe README_ja.txt README_en.txt LICENSE.txt; do
-            test -f "dist/Rogue Clone II/$f"
-          done
-          test "$(find 'dist/Rogue Clone II' -maxdepth 1 -type f | wc -l)" -eq 4
-          test -z "$(find dist -type f -iname '*.zip' -print -quit)"
-          objdump -p 'dist/Rogue Clone II/rogueclone2.exe' | grep 'DLL Name:'
-      - uses: actions/upload-artifact@v6
-        with:
-          name: rogue-clone-ii-windows-x64
-          path: dist/
-          if-no-files-found: error
+          set -euo pipefail
+          {
+            if [[ "$TEST_MODE" == true ]]; then
+              echo '### Test completed: no tag or Release was created'
+              echo 'Formula is a preview only; do not update homebrew-game using this artifact.'
+            else
+              echo '### Prepared draft Release'
+              echo 'Publish the draft Release before updating homebrew-game.'
+            fi
+            echo '```text'
+            sha256sum release/source/*.tar.gz release/windows/*.zip
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

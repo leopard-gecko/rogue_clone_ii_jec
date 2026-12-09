@@ -7,7 +7,7 @@ root=$(pwd -P)
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/rogueclone2-dist.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 stage="$tmp/$name"
-mkdir -p "$stage/jec" "$stage/windows/dist" "$stage/tools" "$stage/.github/workflows"
+mkdir -p "$stage/jec" "$stage/windows/dist" "$stage/tools" "$stage/.github/workflows" "$stage/scripts" "$stage/homebrew/templates"
 for f in Bugs Bugs2 Makefile Makefile.win Patch3 Patches01 Patches02 announce.txt announce_ja.txt configure manifest notes.txt patchlevel.h readme rogue.6 rogue_bsd.doc README.md README_en.md README_Windows.md README_Windows_en.md LICENSE.txt dist.mk .gitignore .gitattributes; do
     cp -p "$f" "$stage/"
 done
@@ -17,7 +17,9 @@ for f in language.c language.h unicode_text.c unicode_text.h version.h; do cp -p
 for f in machdep_win.c rogue_windows.h unicode_width.c rogue-icon.rc rogue-clone-ii.ico; do cp -p "windows/$f" "$stage/windows/"; done
 for f in README_ja.txt README_en.txt; do cp -p "windows/dist/$f" "$stage/windows/dist/"; done
 cp -p tools/dist.sh "$stage/tools/"
-cp -p .github/workflows/build.yml "$stage/.github/workflows/"
+for f in build.yml build-core.yml prepare-release.yml; do cp -p ".github/workflows/$f" "$stage/.github/workflows/"; done
+cp -p scripts/prepare-release-assets.py "$stage/scripts/"
+cp -p homebrew/templates/rogue-c2.rb.in "$stage/homebrew/templates/"
 case "$mode" in
 src)
     tar -C "$tmp" -czf "$tmp/$name.tar.gz" "$name"
