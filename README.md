@@ -1,6 +1,6 @@
 # Rogue Clone II JEC
 
-**Rogue Clone II JEC 001**
+**Rogue Clone II JEC**
 
 Rogueは、1980年頃に誕生した、文字や記号で描かれた迷宮を探索するコンピューターRPGです。怪物と戦い、さまざまな道具を使いながら、迷宮の奥に隠された「イェンダーの魔除け」を探します。
 

@@ -1,4 +1,4 @@
-Rogue Clone II JEC 001 — Windows edition
+Rogue Clone II JEC — Windows edition
 =======================================
 
 A Japanese/English port of Tim Stoehr's Rogue 5.3 clone (Version II),

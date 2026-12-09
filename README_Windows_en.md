@@ -1,4 +1,4 @@
-# Rogue Clone II JEC 001 — Windows build guide
+# Rogue Clone II JEC — Windows build guide
 
 Target: Windows 10/11 x64, MSYS2 UCRT64, Windows Terminal.
 
@@ -104,7 +104,7 @@ make dist.win
 ```
 
 This builds in a clean staging directory and creates
-rogue_clone-ii.jec.001_win.zip with a single top-level Rogue Clone II
+rogue_clone-ii.jec_win.zip with a single top-level Rogue Clone II
 folder containing rogueclone2.exe, README_ja.txt, README_en.txt and
 LICENSE.txt. The source copies of the distribution READMEs are [Japanese](windows/dist/README_ja.txt) and [English](windows/dist/README_en.txt).
 No game files, personal paths or source files are included.

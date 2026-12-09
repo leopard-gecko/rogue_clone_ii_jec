@@ -1,4 +1,4 @@
-# Rogue Clone II JEC — Windows ビルド用 README (001)
+# Rogue Clone II JEC — Windows ビルド用 README
 
 対象: Windows 10/11 (64-bit), MSYS2 UCRT64, Windows Terminal
 
@@ -150,7 +150,7 @@ pacman -S --needed zip mingw-w64-ucrt-x86_64-binutils
 make dist.win
 ```
 
-rogue_clone-ii.jec.001_win.zip を生成します。展開先の「Rogue Clone II」には
+rogue_clone-ii.jec_win.zip を生成します。展開先の「Rogue Clone II」には
 rogueclone2.exe、README_ja.txt、README_en.txt、LICENSE.txt が入ります。
 配布用READMEの原本は [日本語](windows/dist/README_ja.txt)・[英語](windows/dist/README_en.txt) をご覧ください。
 ゲームデータ、個人用パス、開発用ファイルは収録しません。

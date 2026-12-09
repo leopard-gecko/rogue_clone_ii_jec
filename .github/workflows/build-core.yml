@@ -28,7 +28,7 @@ jobs:
         with:
           ref: ${{ inputs.target_sha || github.sha }}
           persist-credentials: false
-      - name: Verify release version
+      - name: Verify release tag and fixed game version
         if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
         env:
           REQUESTED_RELEASE: ${{ inputs.release_number }}
@@ -41,8 +41,8 @@ jobs:
             printf -v number '%03d' "$((10#$digits))"
           fi
           [[ "$number" =~ ^[0-9]{3}$ ]]
-          grep -Fxq "#define ROGUE_JEC_VERSION \"${number}\"" jec/version.h || {
-            echo "jec/version.h does not match release $number" >&2; exit 1;
+          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims; JEC"' jec/version.h || {
+            echo "jec/version.h must declare the fixed Clone II JEC version." >&2; exit 1;
           }
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
@@ -63,21 +63,19 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           make dist.src
-          tar -tzf rogue_clone-ii.jec.*_src.tar.gz
-          archives=(rogue_clone-ii.jec.*_src.tar.gz)
-          test "${#archives[@]}" -eq 1
-          test -s "${archives[0]}"
+          test -s rogue_clone-ii.jec_src.tar.gz
+          tar -tzf rogue_clone-ii.jec_src.tar.gz
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Linux'
         with:
           name: rogue-clone-ii-source
-          path: rogue_clone-ii.jec.*_src.tar.gz
+          path: rogue_clone-ii.jec_src.tar.gz
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Linux' && (inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag'))
         with:
           name: release-source-tarball
-          path: rogue_clone-ii.jec.*_src.tar.gz
+          path: rogue_clone-ii.jec_src.tar.gz
           if-no-files-found: error
           compression-level: 0
   windows:
@@ -102,7 +100,7 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-binutils
             mingw-w64-ucrt-x86_64-pdcurses
-      - name: Verify release version
+      - name: Verify release tag and fixed game version
         if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
         env:
           REQUESTED_RELEASE: ${{ inputs.release_number }}
@@ -115,19 +113,17 @@ jobs:
             printf -v number '%03d' "$((10#$digits))"
           fi
           [[ "$number" =~ ^[0-9]{3}$ ]]
-          grep -Fxq "#define ROGUE_JEC_VERSION \"${number}\"" jec/version.h || {
-            echo "jec/version.h does not match release $number" >&2; exit 1;
+          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims; JEC"' jec/version.h || {
+            echo "jec/version.h must declare the fixed Clone II JEC version." >&2; exit 1;
           }
       - name: Build Windows distribution
         run: |
           set -eu
           make dist.win
           mkdir -p dist
-          archives=(rogue_clone-ii.jec.*_win.zip)
-          test "${#archives[@]}" -eq 1
-          test -s "${archives[0]}"
-          unzip -tq "${archives[0]}"
-          unzip -q "${archives[0]}" -d dist
+          test -s rogue_clone-ii.jec_win.zip
+          unzip -tq rogue_clone-ii.jec_win.zip
+          unzip -q rogue_clone-ii.jec_win.zip -d dist
           for f in rogueclone2.exe README_ja.txt README_en.txt LICENSE.txt; do
             test -f "dist/Rogue Clone II/$f"
           done
@@ -144,6 +140,6 @@ jobs:
         if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
         with:
           name: release-windows-zip
-          path: rogue_clone-ii.jec.*_win.zip
+          path: rogue_clone-ii.jec_win.zip
           if-no-files-found: error
           compression-level: 0

@@ -1,6 +1,6 @@
 # Rogue Clone II JEC
 
-**Rogue Clone II JEC 001**
+**Rogue Clone II JEC**
 
 Rogue is a computer role-playing game dating from around 1980. Explore a dungeon drawn with characters, fight monsters, use items and seek the Amulet of Yendor.
 

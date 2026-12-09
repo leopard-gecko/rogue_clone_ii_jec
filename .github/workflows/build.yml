@@ -62,7 +62,7 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]{1,3}$ ]]
           digits="${TAG#v}"
           printf -v number '%03d' "$((10#$digits))"
-          gh release create "$TAG" "release/source/rogue_clone-ii.jec.${number}_src.tar.gz" "release/windows/rogue_clone-ii.jec.${number}_win.zip" \
+          gh release create "$TAG" "release/source/rogue_clone-ii.jec_src.tar.gz" "release/windows/rogue_clone-ii.jec_win.zip" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "Rogue Clone II JEC $number" \
             --notes "Rogue Clone II JEC $number source and Windows distribution."

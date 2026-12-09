@@ -21,9 +21,9 @@ def main():
     if not re.fullmatch(r'v[0-9]{1,3}', a.tag):
         p.error('Expected v followed by one to three digits')
     number = f'{int(a.tag[1:]):03d}'
-    source_stem = f'rogue_clone-ii.jec.{number}_src'
+    source_stem = 'rogue_clone-ii.jec_src'
     source = a.source_dir / f'{source_stem}.tar.gz'
-    windows = a.windows_dir / f'rogue_clone-ii.jec.{number}_win.zip'
+    windows = a.windows_dir / 'rogue_clone-ii.jec_win.zip'
     if list(a.source_dir.glob('*.tar.gz')) != [source] or not source.is_file():
         p.error(f'Expected exactly {source.name}')
     if list(a.windows_dir.glob('*.zip')) != [windows] or not windows.is_file():
@@ -37,8 +37,8 @@ def main():
             if f'{source_stem}/{item}' not in names:
                 p.error(f'Source archive is missing {item}')
         version = t.extractfile(f'{source_stem}/jec/version.h').read().decode('utf-8')
-        if f'#define ROGUE_JEC_VERSION "{number}"' not in version.splitlines():
-            p.error('Source version does not match tag')
+        if '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims; JEC"' not in version.splitlines():
+            p.error('Source archive does not declare the fixed Clone II JEC version')
     with zipfile.ZipFile(windows) as z:
         files = [i for i in z.infolist() if not i.is_dir()]
         expected = {f'Rogue Clone II/{f}' for f in ('rogueclone2.exe', 'README_ja.txt', 'README_en.txt', 'LICENSE.txt')}

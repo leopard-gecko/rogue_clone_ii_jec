@@ -1,4 +1,4 @@
-Rogue Clone II JEC 001 — Windows版
+Rogue Clone II JEC — Windows版
 =================================
 
 Tim Stoehr氏によるRogue 5.3のクローン（Version II）をもとにした
