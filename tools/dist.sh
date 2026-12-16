@@ -13,7 +13,7 @@ for f in Bugs Bugs2 Makefile Makefile.win Patch3 Patches01 Patches02 announce.tx
 done
 for f in curses hit init inventory level machdep main message monster move object pack play random ring room save score spec_hit throw trap use zap; do cp -p "$f.c" "$stage/"; done
 cp -p rogue.h "$stage/"
-for f in language.c language.h unicode_text.c unicode_text.h version.h; do cp -p "jec/$f" "$stage/jec/"; done
+for f in language.c language.h unicode_text.c unicode_text.h; do cp -p "jec/$f" "$stage/jec/"; done
 for f in machdep_win.c rogue_windows.h unicode_width.c rogue-icon.rc rogue-clone-ii.ico; do cp -p "windows/$f" "$stage/windows/"; done
 for f in README_ja.txt README_en.txt; do cp -p "windows/dist/$f" "$stage/windows/dist/"; done
 cp -p tools/dist.sh "$stage/tools/"

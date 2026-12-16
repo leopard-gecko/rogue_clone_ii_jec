@@ -6,10 +6,10 @@ on:
         type: string
         required: false
         default: ''
-      release_number:
-        type: string
+      release_assets:
+        type: boolean
         required: false
-        default: ''
+        default: false
 permissions:
   contents: read
 jobs:
@@ -28,22 +28,6 @@ jobs:
         with:
           ref: ${{ inputs.target_sha || github.sha }}
           persist-credentials: false
-      - name: Verify release tag and fixed game version
-        if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
-        env:
-          REQUESTED_RELEASE: ${{ inputs.release_number }}
-        run: |
-          set -euo pipefail
-          number="$REQUESTED_RELEASE"
-          if [[ -z "$number" ]]; then
-            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]{1,3}$ ]] || { echo 'Invalid release tag' >&2; exit 1; }
-            digits="${GITHUB_REF_NAME#v}"
-            printf -v number '%03d' "$((10#$digits))"
-          fi
-          [[ "$number" =~ ^[0-9]{3}$ ]]
-          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"' jec/version.h || {
-            echo "jec/version.h must declare the original Clone II version text." >&2; exit 1;
-          }
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y build-essential libncurses-dev pkg-config
@@ -72,7 +56,7 @@ jobs:
           path: rogue_clone-ii.jec_src.tar.gz
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
-        if: runner.os == 'Linux' && (inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag'))
+        if: runner.os == 'Linux' && inputs.release_assets
         with:
           name: release-source-tarball
           path: rogue_clone-ii.jec_src.tar.gz
@@ -100,22 +84,6 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-binutils
             mingw-w64-ucrt-x86_64-pdcurses
-      - name: Verify release tag and fixed game version
-        if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
-        env:
-          REQUESTED_RELEASE: ${{ inputs.release_number }}
-        run: |
-          set -euo pipefail
-          number="$REQUESTED_RELEASE"
-          if [[ -z "$number" ]]; then
-            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]{1,3}$ ]] || { echo 'Invalid release tag' >&2; exit 1; }
-            digits="${GITHUB_REF_NAME#v}"
-            printf -v number '%03d' "$((10#$digits))"
-          fi
-          [[ "$number" =~ ^[0-9]{3}$ ]]
-          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"' jec/version.h || {
-            echo "jec/version.h must declare the original Clone II version text." >&2; exit 1;
-          }
       - name: Build Windows distribution
         run: |
           set -eu
@@ -137,7 +105,7 @@ jobs:
           if-no-files-found: error
       # Keep the original ZIP separate from the unpacked CI artifact.
       - uses: actions/upload-artifact@v6
-        if: inputs.release_number != '' || (github.event_name == 'push' && github.ref_type == 'tag')
+        if: inputs.release_assets
         with:
           name: release-windows-zip
           path: rogue_clone-ii.jec_win.zip

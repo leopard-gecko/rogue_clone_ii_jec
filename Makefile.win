@@ -136,7 +136,7 @@ windows/buildflags.win.stamp: FORCE
 	if test -f $@ && cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 
-%.win.o: %.c rogue.h jec/unicode_text.h jec/language.h windows/rogue_windows.h windows/filedefs.win.h windows/buildflags.win.stamp Makefile.win jec/version.h
+%.win.o: %.c rogue.h jec/unicode_text.h jec/language.h windows/rogue_windows.h windows/filedefs.win.h windows/buildflags.win.stamp Makefile.win
 	$(CC) $(PORT_CFLAGS) $(CFLAGS) $(CPPFLAGS) $(WIN_CPPFLAGS) -c $< -o $@
 $(ICON_OBJ): windows/rogue-icon.rc windows/rogue-clone-ii.ico
 	$(WINDRES) -Iwindows -i windows/rogue-icon.rc -o $@ -O coff

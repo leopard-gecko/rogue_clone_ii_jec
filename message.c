@@ -17,7 +17,6 @@
 #include <wchar.h>
 #include <limits.h>
 #include "rogue.h"
-#include "jec/version.h"
 #ifdef _WIN32
 #define fopen rc2_win_fopen
 #endif
@@ -43,8 +42,7 @@ message_more(void)
 {
     int marker_col = msg_col;
     int last_col = DCOLS - 1 - utf8_display_width(MORE);
-    /* A full-width version line needs no marker until another message
-     * arrives. If it does, keep the acknowledgement marker visible. */
+    /* Keep the acknowledgement marker within the screen. */
     if (marker_col > last_col) marker_col = last_col;
     utf8_draw(0, marker_col, MORE, DCOLS - 1 - marker_col);
     refresh();
@@ -70,12 +68,6 @@ message(char *msg, boolean intrpt)
     utf8_copy(msg_line, msg, sizeof(msg_line));
     part = msg_line;
     page_width = DCOLS - 1 - utf8_display_width(MORE);
-    /* Preserve the complete original version text on
-     * one line, including when Ctrl-P repeats the version message.
-     * Other messages retain the normal continuation-marker reservation. */
-    if (!strcmp(msg_line, ROGUE_VERSION_TEXT) &&
-        utf8_display_width(msg_line) <= DCOLS - 2)
-        page_width = DCOLS - 1;
     for (;;) {
         n = utf8_prefix(part, strlen(part), page_width);
         memcpy(page, part, n);

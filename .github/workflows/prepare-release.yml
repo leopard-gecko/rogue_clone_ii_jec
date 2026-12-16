@@ -27,7 +27,6 @@ jobs:
     outputs:
       target_sha: ${{ steps.check.outputs.target_sha }}
       tag_name: ${{ steps.check.outputs.tag_name }}
-      release_number: ${{ steps.check.outputs.release_number }}
     steps:
       - name: Validate tag, commit and release name
         id: check
@@ -62,17 +61,6 @@ jobs:
           fi
           echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
           echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
-          echo "release_number=${TAG#v}" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ steps.check.outputs.target_sha }}
-          persist-credentials: false
-      - name: Verify fixed game version before building
-        run: |
-          set -euo pipefail
-          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"' jec/version.h || {
-            echo "jec/version.h must declare the original Clone II version text." >&2; exit 1;
-          }
   build:
     needs: [check]
     uses: ./.github/workflows/build-core.yml
@@ -80,7 +68,7 @@ jobs:
       contents: read
     with:
       target_sha: ${{ needs.check.outputs.target_sha }}
-      release_number: ${{ needs.check.outputs.release_number }}
+      release_assets: true
   draft:
     name: ${{ inputs.test_mode && 'Test release assets (no publication)' || 'Create draft Release' }}
     needs: [check, build]

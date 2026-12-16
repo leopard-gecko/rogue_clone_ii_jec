@@ -12,6 +12,8 @@ jobs:
     uses: ./.github/workflows/build-core.yml
     permissions:
       contents: read
+    with:
+      release_assets: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [build]

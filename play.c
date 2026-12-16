@@ -11,7 +11,6 @@
  */
 
 #include "rogue.h"
-#include "jec/version.h"
 
 boolean interrupted = 0;
 char *unknown_command = "unknown command";
@@ -165,7 +164,7 @@ CH:
 			throw();
 			break;
 		case 'v':
-			message(ROGUE_VERSION_TEXT, 0);
+			message("rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims", 0);
 			break;
 		case 'Q':
 			quit(0);

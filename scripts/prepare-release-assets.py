@@ -30,15 +30,12 @@ def main():
         p.error(f'Expected exactly {windows.name}')
     with tarfile.open(source, 'r:gz') as t:
         names = set(t.getnames())
-        for item in ('Makefile', 'Makefile.win', 'tools/dist.sh', 'jec/version.h',
+        for item in ('Makefile', 'Makefile.win', 'tools/dist.sh', 'play.c',
                      '.github/workflows/build.yml', '.github/workflows/build-core.yml',
                      '.github/workflows/prepare-release.yml',
                      'scripts/prepare-release-assets.py', 'homebrew/templates/rogue-c2.rb.in'):
             if f'{source_stem}/{item}' not in names:
                 p.error(f'Source archive is missing {item}')
-        version = t.extractfile(f'{source_stem}/jec/version.h').read().decode('utf-8')
-        if '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"' not in version.splitlines():
-            p.error('Source archive does not declare the original Clone II version text')
     with zipfile.ZipFile(windows) as z:
         files = [i for i in z.infolist() if not i.is_dir()]
         expected = {f'Rogue Clone II/{f}' for f in ('rogueclone2.exe', 'README_ja.txt', 'README_en.txt', 'LICENSE.txt')}

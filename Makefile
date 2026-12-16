@@ -177,7 +177,7 @@ buildflags.stamp: FORCE
 
 FORCE:
 
-$(ROGUE_OBJS): filedefs.h buildflags.stamp Makefile jec/unicode_text.h jec/language.h jec/version.h
+$(ROGUE_OBJS): filedefs.h buildflags.stamp Makefile jec/unicode_text.h jec/language.h
 
 $(PROGRAM): $(ROGUE_OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) $(ROGUE_OBJS) $(LIBS) -o $(PROGRAM)
@@ -203,7 +203,7 @@ machdep.o: machdep.c rogue.h
 main.o: main.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c main.c -o $@
 
-message.o: message.c rogue.h jec/version.h
+message.o: message.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c message.c -o $@
 
 monster.o: monster.c rogue.h
@@ -218,7 +218,7 @@ object.o: object.c rogue.h
 pack.o: pack.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c pack.c -o $@
 
-play.o: play.c rogue.h jec/version.h
+play.o: play.c rogue.h
 	$(CC) $(CFLAGS) $(PORT_CFLAGS) $(CPPFLAGS) $(PORT_CPPFLAGS) $(LANG_CPPFLAGS) $(CURSES_CFLAGS) -c play.c -o $@
 
 random.o: random.c
