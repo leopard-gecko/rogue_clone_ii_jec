@@ -70,7 +70,7 @@ message(char *msg, boolean intrpt)
     utf8_copy(msg_line, msg, sizeof(msg_line));
     part = msg_line;
     page_width = DCOLS - 1 - utf8_display_width(MORE);
-    /* Preserve the complete original version text and JEC suffix on
+    /* Preserve the complete original version text on
      * one line, including when Ctrl-P repeats the version message.
      * Other messages retain the normal continuation-marker reservation. */
     if (!strcmp(msg_line, ROGUE_VERSION_TEXT) &&

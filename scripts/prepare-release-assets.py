@@ -37,8 +37,8 @@ def main():
             if f'{source_stem}/{item}' not in names:
                 p.error(f'Source archive is missing {item}')
         version = t.extractfile(f'{source_stem}/jec/version.h').read().decode('utf-8')
-        if '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims; JEC"' not in version.splitlines():
-            p.error('Source archive does not declare the fixed Clone II JEC version')
+        if '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"' not in version.splitlines():
+            p.error('Source archive does not declare the original Clone II version text')
     with zipfile.ZipFile(windows) as z:
         files = [i for i in z.infolist() if not i.is_dir()]
         expected = {f'Rogue Clone II/{f}' for f in ('rogueclone2.exe', 'README_ja.txt', 'README_en.txt', 'LICENSE.txt')}

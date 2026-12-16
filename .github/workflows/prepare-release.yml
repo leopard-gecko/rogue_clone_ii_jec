@@ -70,8 +70,8 @@ jobs:
       - name: Verify fixed game version before building
         run: |
           set -euo pipefail
-          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims; JEC"' jec/version.h || {
-            echo "jec/version.h must declare the fixed Clone II JEC version." >&2; exit 1;
+          grep -Fxq '#define ROGUE_VERSION_TEXT "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"' jec/version.h || {
+            echo "jec/version.h must declare the original Clone II version text." >&2; exit 1;
           }
   build:
     needs: [check]
