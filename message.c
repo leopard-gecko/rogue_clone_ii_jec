@@ -36,19 +36,80 @@ extern boolean cant_int, did_int, interrupted, save_is_interactive;
 extern short add_strength;
 extern short cur_level;
 
-/* Keep room for the acknowledgement marker on every message page. */
-static void
-message_more(void)
+/* Reserve the marker only on intermediate pages. */
+static size_t
+message_page_length(const char *text, int more_width)
 {
-    int marker_col = msg_col;
-    int last_col = DCOLS - 1 - utf8_display_width(MORE);
-    /* Keep the acknowledgement marker within the screen. */
-    if (marker_col > last_col) marker_col = last_col;
-    utf8_draw(0, marker_col, MORE, DCOLS - 1 - marker_col);
+    size_t len = strlen(text);
+    size_t n = utf8_prefix(text, len, DCOLS - 1);
+    return n == len ? n : utf8_prefix(text, len, more_width);
+}
+
+static int
+draw_message_part(const char *text, size_t n)
+{
+    char page[sizeof(msg_line)];
+    memcpy(page, text, n);
+    page[n] = 0;
+    move(0, 0);
+    clrtoeol();
+    return utf8_draw(0, 0, page, DCOLS - 1);
+}
+
+static void
+wait_more(int column)
+{
+    utf8_draw(0, column, MORE, DCOLS - 1 - column);
     refresh();
     wait_for_ack();
     move(0, 0);
     clrtoeol();
+}
+
+/* A direct screen clear (e.g. the skull) may leave a pending
+ * acknowledgement but no message text to reflow. */
+static boolean
+message_row_empty(void)
+{
+    int col;
+    for (col = 0; col < DCOLS - 1; ++col)
+        if ((mvwinch(stdscr, 0, col) & A_CHARTEXT) != ' ')
+            return 0;
+    return 1;
+}
+
+static void
+message_more(void)
+{
+    int marker_col = msg_col;
+    int more_width = DCOLS - 1 - utf8_display_width(MORE);
+
+    if (marker_col > more_width) {
+        if (message_row_empty()) {
+            /* Preserve the existing acknowledgement position on a cleared row. */
+            marker_col = more_width;
+        } else {
+            /* The pending final page was allowed to fill the line. Recover it
+             * from the same history used by Ctrl-P, without extra saved state.
+             * Reflow it only now so the marker never overwrites its tail. */
+            const char *page = msg_line;
+            size_t n, split;
+            while ((n = message_page_length(page, more_width)) && page[n])
+                page += n;
+            if (n && utf8_display_width(page) == msg_col &&
+                (split = utf8_prefix(page, n, more_width)) > 0 && split < n) {
+                marker_col = draw_message_part(page, split);
+                wait_more(marker_col);
+                marker_col = draw_message_part(page + split, n - split);
+            } else {
+                /* Unexpected display state: never overwrite the visible tail. */
+                move(0, 0);
+                clrtoeol();
+                marker_col = 0;
+            }
+        }
+    }
+    wait_more(marker_col);
 }
 
 void
@@ -56,8 +117,7 @@ message(char *msg, boolean intrpt)
 {
     const char *part;
     size_t n;
-    int page_width;
-    char page[sizeof(msg_line)];
+    int more_width;
     if (!save_is_interactive) return;
     if (intrpt) {
         interrupted = 1;
@@ -67,15 +127,13 @@ message(char *msg, boolean intrpt)
     if (!msg_cleared) message_more();
     utf8_copy(msg_line, msg, sizeof(msg_line));
     part = msg_line;
-    page_width = DCOLS - 1 - utf8_display_width(MORE);
+    more_width = DCOLS - 1 - utf8_display_width(MORE);
     for (;;) {
-        n = utf8_prefix(part, strlen(part), page_width);
-        memcpy(page, part, n);
-        page[n] = 0;
-        move(0, 0);
-        clrtoeol();
-        msg_col = (short)utf8_draw(0, 0, page, DCOLS - 1);
-        addch(' ');
+        n = message_page_length(part, more_width);
+        msg_col = (short)draw_message_part(part, n);
+        /* The row is already clear; position the cursor without writing
+         * a trailing space that could wrap into the dungeon. */
+        move(0, msg_col < DCOLS - 1 ? msg_col + 1 : msg_col);
         refresh();
         msg_cleared = 0;
         if (!n || !part[n]) break;

@@ -164,7 +164,8 @@ CH:
 			throw();
 			break;
 		case 'v':
-			message("rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims", 0);
+			message(JSTR("ローグ・クローン II.（ティム・ストーア ここにあり）, tektronix!zeus!tims",
+			    "rogue-clone: Version II. (Tim Stoehr was here), tektronix!zeus!tims"), 0);
 			break;
 		case 'Q':
 			quit(0);
