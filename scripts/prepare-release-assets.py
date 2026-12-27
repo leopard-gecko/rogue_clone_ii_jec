@@ -32,7 +32,7 @@ def main():
         names = set(t.getnames())
         for item in ('Makefile', 'Makefile.win', 'tools/dist.sh', 'play.c',
                      '.github/workflows/build.yml', '.github/workflows/build-core.yml',
-                     '.github/workflows/prepare-release.yml',
+                     '.github/workflows/prepare-release.yml', '.github/workflows/release-core.yml',
                      'scripts/prepare-release-assets.py', 'homebrew/templates/rogue-c2.rb.in'):
             if f'{source_stem}/{item}' not in names:
                 p.error(f'Source archive is missing {item}')

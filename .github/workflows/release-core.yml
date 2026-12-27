@@ -1,0 +1,140 @@
+name: Draft release (shared jobs)
+
+on:
+  workflow_call:
+    inputs:
+      tag_name:
+        type: string
+        required: true
+      target_sha:
+        type: string
+        required: true
+      create_tag:
+        type: boolean
+        required: true
+      test_mode:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the packaged source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha }}
+          persist-credentials: false
+
+      - name: Download source archive
+        uses: actions/download-artifact@v6
+        with:
+          name: release-source-tarball
+          path: release/source
+
+      - name: Download original Windows ZIP
+        uses: actions/download-artifact@v6
+        with:
+          name: release-windows-zip
+          path: release/windows
+
+      - name: Validate release assets and generate Homebrew Formula
+        env:
+          TAG: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare-release-assets.py --tag "$TAG" --source-dir release/source --windows-dir release/windows --output-dir homebrew-formulas
+          ruby -c homebrew-formulas/rogue-c2.rb
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: homebrew-formulas-${{ inputs.test_mode && 'test-' || '' }}${{ inputs.tag_name }}
+          path: homebrew-formulas/
+          if-no-files-found: error
+
+      - name: Show release asset checksums
+        env:
+          TEST_MODE: ${{ inputs.test_mode }}
+        run: |
+          set -euo pipefail
+          {
+            if [[ "$TEST_MODE" == true ]]; then
+              echo '### Test completed: no tag or Release was created'
+              echo 'Formula is a preview only; do not update homebrew-game using this artifact.'
+            else
+              echo '### Verified release assets'
+              echo 'Publish the draft Release before updating homebrew-game.'
+            fi
+            echo '```text'
+            sha256sum release/source/rogue_clone-ii.jec_src.tar.gz release/windows/rogue_clone-ii.jec_win.zip
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    if: ${{ !inputs.test_mode }}
+    needs: assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: rogue-clone-ii-release-${{ inputs.tag_name }}
+      cancel-in-progress: false
+    # Do not execute source files from the requested commit with a write token.
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: release-source-tarball
+          path: release/source
+      - uses: actions/download-artifact@v6
+        with:
+          name: release-windows-zip
+          path: release/windows
+      - name: Create draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+          CREATE_TAG: ${{ inputs.create_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]{1,3}$ ]] || exit 1
+          [[ "$TARGET_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || exit 1
+          # Resolve an annotated tag/event SHA to its commit if necessary.
+          target=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_SHA" --jq '.sha')
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<< "$releases"; then
+            echo "Release $TAG already exists; leaving it untouched." >&2
+            exit 1
+          fi
+          if [[ "$CREATE_TAG" == true ]]; then
+            refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref')
+            if grep -Fxq "refs/tags/$TAG" <<< "$refs"; then
+              echo "Tag $TAG already exists; leaving it untouched." >&2
+              exit 1
+            fi
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f "ref=refs/tags/$TAG" -f "sha=$target" > /dev/null
+          fi
+          # Verify the live tag points to the packaged commit (including annotated tags).
+          obj=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object | [.type, .sha] | @tsv')
+          read -r type sha <<< "$obj"
+          while [[ "$type" == tag ]]; do
+            obj=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq '.object | [.type, .sha] | @tsv')
+            read -r type sha <<< "$obj"
+          done
+          [[ "$type" == commit && "$sha" == "$target" ]] || {
+            echo 'The tag does not point to the packaged commit.' >&2
+            exit 1
+          }
+          digits="${TAG#v}"
+          printf -v number '%03d' "$((10#$digits))"
+          gh release create "$TAG" release/source/rogue_clone-ii.jec_src.tar.gz release/windows/rogue_clone-ii.jec_win.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Rogue Clone II JEC $number" \
+            --notes "Rogue Clone II JEC $number source and Windows distribution."
+          echo "### Prepared draft Release $TAG" >> "$GITHUB_STEP_SUMMARY"

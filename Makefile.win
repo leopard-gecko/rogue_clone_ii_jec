@@ -154,6 +154,9 @@ distclean: clean
 
 include dist.mk
 
-.PHONY: dist.win
+.PHONY: dist.win dist.win-tree
 dist.win:
 	@sh tools/dist.sh win "$(DIST_WIN_NAME)"
+
+dist.win-tree:
+	@sh tools/dist.sh win-tree "$(DIST_WIN_NAME)"

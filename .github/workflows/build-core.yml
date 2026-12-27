@@ -1,80 +1,113 @@
 name: Build Rogue Clone II JEC (shared jobs)
+
 on:
   workflow_call:
     inputs:
       target_sha:
+        description: Exact commit to build; empty uses the triggering revision
         type: string
-        required: false
         default: ''
       release_assets:
+        description: Build release archives instead of the validation builds
         type: boolean
-        required: false
         default: false
+
 permissions:
   contents: read
+
 jobs:
   unix:
+    if: ${{ !inputs.release_assets }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            name: macos-arm64
-          - os: ubuntu-24.04
-            name: linux-x64
+          - { os: ubuntu-24.04, name: linux-x64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }
+          - { os: macos-15-intel, name: macos-intel }
+          - { os: macos-15, name: macos-arm64 }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.target_sha || github.sha }}
           persist-credentials: false
+
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y build-essential libncurses-dev pkg-config
+
       - name: Build normal and English-default editions
         run: |
-          set -eu
-          make PROG=rogueclone2
-          make original PROG=rogueclone2
+          set -euo pipefail
+          make -j2 PROG=rogueclone2
+          mkdir -p dist
+          cp rogueclone2 dist/
+          make -j2 original PROG=rogueclone2
+          cp rogueclone2 dist/rogueclone2-original
+
+      - name: Verify configure, install and uninstall
+        run: |
+          set -euo pipefail
           make clean PROG=rogueclone2
           ./configure --program=rogueclone2 --prefix="$RUNNER_TEMP/rc2-install"
-          make
+          make -j2
           make install
           test -x "$RUNNER_TEMP/rc2-install/bin/rogueclone2"
           make uninstall
+          test ! -e "$RUNNER_TEMP/rc2-install/bin/rogueclone2"
           make distclean
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: rogue-clone-ii-${{ matrix.name }}
+          path: dist/
+          if-no-files-found: error
+
+  source:
+    if: inputs.release_assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+
       - name: Create source archive
-        if: runner.os == 'Linux'
         run: |
+          set -euo pipefail
           make dist.src
           test -s rogue_clone-ii.jec_src.tar.gz
           tar -tzf rogue_clone-ii.jec_src.tar.gz
+
       - uses: actions/upload-artifact@v6
-        if: runner.os == 'Linux'
-        with:
-          name: rogue-clone-ii-source
-          path: rogue_clone-ii.jec_src.tar.gz
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v6
-        if: runner.os == 'Linux' && inputs.release_assets
         with:
           name: release-source-tarball
           path: rogue_clone-ii.jec_src.tar.gz
           if-no-files-found: error
           compression-level: 0
+
   windows:
     runs-on: windows-2022
+    timeout-minutes: 30
     defaults:
       run:
         shell: msys2 {0}
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
     steps:
       - name: Preserve Unix line endings
         shell: pwsh
         run: git config --global core.autocrlf input
+
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.target_sha || github.sha }}
           persist-credentials: false
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -84,26 +117,44 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-binutils
             mingw-w64-ucrt-x86_64-pdcurses
-      - name: Build Windows distribution
+
+      - name: Build Windows validation distribution
+        if: ${{ !inputs.release_assets }}
         run: |
-          set -eu
-          make dist.win
-          mkdir -p dist
-          test -s rogue_clone-ii.jec_win.zip
-          unzip -tq rogue_clone-ii.jec_win.zip
-          unzip -q rogue_clone-ii.jec_win.zip -d dist
+          set -euo pipefail
+          make dist.win-tree
           for f in rogueclone2.exe README_ja.txt README_en.txt LICENSE.txt; do
-            test -f "dist/Rogue Clone II/$f"
+            test -s "dist-artifact/Rogue Clone II/$f"
           done
-          test "$(find 'dist/Rogue Clone II' -maxdepth 1 -type f | wc -l)" -eq 4
-          test -z "$(find dist -type f -iname '*.zip' -print -quit)"
-          objdump -p 'dist/Rogue Clone II/rogueclone2.exe' | grep 'DLL Name:'
+          test "$(find 'dist-artifact/Rogue Clone II' -maxdepth 1 -type f | wc -l)" -eq 4
+          test -z "$(find dist-artifact -type f -iname '*.zip' -print -quit)"
+          objdump -p 'dist-artifact/Rogue Clone II/rogueclone2.exe' | grep 'DLL Name:'
+
+      - name: Build English-default edition
+        if: ${{ !inputs.release_assets }}
+        run: |
+          set -euo pipefail
+          make -j2 original PROGRAM=rogueclone2 LDFLAGS=-static
+          test -s rogueclone2.exe
+          objdump -p rogueclone2.exe | grep 'DLL Name:'
+
+      # Upload the staged folder directly for one-step Actions downloads.
       - uses: actions/upload-artifact@v6
+        if: ${{ !inputs.release_assets }}
         with:
           name: rogue-clone-ii-windows-x64
-          path: dist/
+          path: dist-artifact/
           if-no-files-found: error
-      # Keep the original ZIP separate from the unpacked CI artifact.
+
+      - name: Build Windows release ZIP
+        if: inputs.release_assets
+        run: |
+          set -euo pipefail
+          make dist.win
+          test -s rogue_clone-ii.jec_win.zip
+          unzip -tq rogue_clone-ii.jec_win.zip
+
+      # Release needs the actual ZIP from make dist.win, without a second ZIP layer.
       - uses: actions/upload-artifact@v6
         if: inputs.release_assets
         with:
