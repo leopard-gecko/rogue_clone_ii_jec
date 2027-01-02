@@ -88,7 +88,7 @@ freeze(object *monster)
 
 	if (freeze_percent > 10) {
 		monster->m_flags |= FREEZING_ROGUE;
-		message(JSTR("体が凍りついて動けない", "you are frozen"), 1);
+		message(JSTR("体が凍りついて動けない。", "you are frozen"), 1);
 
 		n = get_rand(4, 8);
 		for (i = 0; i < n; i++) {
@@ -120,7 +120,7 @@ steal_gold(object *monster)
 		amount = rogue.gold;
 	}
 	rogue.gold -= amount;
-	message(JSTR("財布が軽くなった気がする", "your purse feels lighter"), 0);
+	message(JSTR("財布が軽くなった気がする。", "your purse feels lighter"), 0);
 	print_stats(STAT_GOLD);
 	disappear(monster);
 }
@@ -170,7 +170,7 @@ steal_item(object *monster)
 		obj->quantity = 1;
 	}
 	get_desc(obj, desc+strlen(desc));
-		if (rogue_lang_is_japanese) strcat(desc, "を盗まれた");
+		if (rogue_lang_is_japanese) strcat(desc, "を盗まれた。");
 	message(desc, 0);
 
 	obj->quantity = ((obj->what_is != WEAPON) ? t : 1);
@@ -360,7 +360,7 @@ sting(object *monster)
 		sting_chance -= (6 * ((rogue.exp + ring_exp) - 8));
 	}
 	if (rand_percent(sting_chance)) {
-		sprintf(msg, JSTR("%sに噛まれて、弱くなった", "the %s's bite has weakened you"),
+		sprintf(msg, JSTR("%sに噛まれて、弱くなった。", "the %s's bite has weakened you"),
 		mon_name(monster));
 		message(msg, 0);
 		rogue.str_current--;
@@ -399,7 +399,7 @@ drain_life(void)
 	n = get_rand(1, 3);		/* 1 Hp, 2 Str, 3 both */
 
 	if ((n != 2) || (!sustain_strength)) {
-		message(JSTR("弱くなった気がする", "you feel weaker"), 0);
+		message(JSTR("弱くなった気がする。", "you feel weaker"), 0);
 	}
 	if (n != 2) {
 		rogue.hp_max--;
@@ -431,7 +431,7 @@ m_confuse(object *monster)
 	}
 	if (rand_percent(55)) {
 		monster->m_flags &= (~CONFUSES);
-		sprintf(msg, JSTR("%sににらまれ、頭が混乱してしまった", "the gaze of the %s has confused you"), mon_name(monster));
+		sprintf(msg, JSTR("%sににらまれ、頭が混乱してしまった。", "the gaze of the %s has confused you"), mon_name(monster));
 		message(msg, 1);
 		confuse();
 		return(1);

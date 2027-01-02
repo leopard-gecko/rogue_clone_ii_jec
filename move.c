@@ -58,7 +58,7 @@ one_move_rogue(short dirch, short pickup)
 	if (being_held || bear_trap) {
 		if (!(dungeon[row][col] & MONSTER)) {
 			if (being_held) {
-				message(JSTR("怪物につかまえられている", "you are being held"), 1);
+				message(JSTR("怪物につかまえられている。", "you are being held"), 1);
 			} else {
 				message(JSTR("とらばさみのわなでまだ身動きがとれない。", "you are still stuck in the bear trap"), 0);
 				(void) reg_move();
